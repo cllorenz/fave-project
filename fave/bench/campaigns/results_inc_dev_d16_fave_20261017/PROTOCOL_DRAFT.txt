@@ -1,6 +1,7 @@
 PROTOCOL (DRAFT) -- the D16 indicative run, CONVERGED: from-zero and incremental
 To be declared (renamed PROTOCOL.txt and committed) BEFORE any cell runs, and
-not edited afterwards. OPEN at drafting: Q1-Q3 below (owner), the code commit.
+not edited afterwards. OPEN: the owner's review of the predictions, the code
+commit (Q1-Q3 answered).
 
 INCREMENTAL_PLAN.md D13 (the grid), D14 (every measurement through FaVe),
 D15 (the cut), D16 (12 h cap, 4 jobs, wl_tum with its checks), D17 (one
@@ -100,21 +101,112 @@ OPEN -- for the owner
       10 and 3 (15 cells); wl_berkeley runs at k = 1 only, on all five
       engines; ~11.3-13.7 days with phases 2-3.
 
-PREDICTIONS  (to be completed with the Q1-Q3 answers)
-  P1  No cell ends in `error`.
-  P2  No cell is stopped by its memory limit, except wl_berkeley k = 1 cells.
+PREDICTIONS  (each with its basis; scored in FINDINGS against the records,
+  none re-run to rescue it)
+  Outcomes
+  P1  No cell ends in `error` or `oracle_failed`.
+      Basis: the calibration (none of 135), the refusal check and the 6 h
+      rerun (none).
+  P2  No stream cell is stopped by its memory limit, and no cell by the
+      machine's floor.
+      Basis: the calibration's 6 memory stops were the re-send leak
+      (VeriFlow-FR, fixed in 37e59925) and BDD-APKeep's heap growing past a
+      12 GB limit (Finding 2); the limit is now V5's 32 GB. BDD-APKeep's
+      wl_tum S4 edits peaked at 15.1 GB in the refusal check (200 edits,
+      16 GB heap). The oracle's from-zero build runs in the same JVM beside
+      the first: a dev probe on 2026-10-22 (E_wl_tum_apkeep_s4_oracle and
+      E_wl_tum_ndd-apkeep_s4_oracle as queued, cut at 260 edits, the
+      default heap) passed both from-zero checkpoints with no mismatch,
+      BDD-APKeep at 16.9 GB peak and 11.6 GB live after a full collection
+      (heap 15.7 GB), NDD-APKeep at 9.7 GB peak and 2.9 GB live.
   P3  The re-send leak is gone: no NetPlumber or VeriFlow-FR S2/S4 cell on
-      wl_up or wl_tum grows by more than 0.5 MB per re-send over its stream.
+      wl_up or wl_tum grows by more than 0.5 MB per re-send over its stream
+      (least squares over the stream's second half). Not predicted for the
+      JVM engines, whose RSS follows the collector (Finding 2).
+      Basis: the calibration's +4.0 (NetPlumber) and +4.5 MB (VeriFlow-FR)
+      per re-send on wl_up S2 came from pybison's parse trees in the measured
+      process; the client side now runs in a worker.
   P4  Every oracle checkpoint of every E cell agrees (0 mismatches).
-  P5  APKeep (both engines) refuses at most 3 % of each wl_up cell's updates.
-  P6  The cells estimated beyond the cap reach it; the others end before it.
-  P7  For the three footprinted engines on every workload, the A S2 cell's
-      median t_total is at most that of its D (coarse) cell.
+      Basis: D11 (no mismatch in its E cells).
+  P5  APKeep (both engines) refuses at most 1 % of each cell's updates and
+      no S4 edit.
+      Basis: 0 of 6,445 updates in the calibration, 0 of 915 S4 edits in the
+      refusal check on ingress classes (2026-10-20).
+  The cap (projections.json, the calibration's mean rates over each cell's
+  first 50 updates; 286 stream cells have a projection, 13 have none)
+  P6  The 25 stream cells projected at 1.5x the cap or more reach it, and so
+      do C_wl_up_apkeep_s4 and E_wl_up_apkeep_s4_oracle (the 6 h rerun of
+      2026-10-20: 49 s per edit after an 883 s build, i.e., ~14 h for 1,000
+      edits). The 249 projected at 0.8x the cap or less end before it.
+      No prediction for the other 11 cells projected between 0.8x and 1.5x:
+      the calibration's re-send times include the leak, so their
+      projections are high by an unknown share.
+  P7  Of the 13 stream cells without a projection: C_wl_tum_apkeep_s4 ends
+      before the cap (1.7 s per edit and a 178 s build in the refusal check,
+      i.e., ~0.5 h for 1,000 edits), and E_wl_tum_veriflow_s4_oracle reaches
+      it (four from-zero builds at ~4.1 h each, 14,727 s in the
+      calibration). E_wl_tum_apkeep_s4_oracle and
+      E_wl_tum_ndd-apkeep_s4_oracle end before it (the probe under P2: 0.66
+      and 0.32 h for 260 edits with two from-zero checkpoints, i.e., ~2.5
+      and ~1.2 h for 1,000 edits with four). No prediction for the other 9.
+  P8  For the three footprinted engines on every workload where both cells
+      record updates, the A S2 cell's median t_total is at most that of its
+      D (coarse) cell.
+      Basis: the calibration, 16 of 16 pairs, the closest wl_i2 NDD-APKeep
+      (1,712 against 1,745 ms, 2 %), the one pair at risk.
+  From zero
   Z1  Every from-zero sample of a workload x engine gives the same verdicts.
   Z2  Every engine that answers a workload agrees with the others on every
-      check (ad6 included).
-  Z3  Each wl_berkeley k = 1 cell ends by a memory stop within its first 2 h.
-  Z4  The bridge's verdicts equal the in-process ones, cell for cell.
-  Z5  NetPlumber's from-zero time in the live layout exceeds its in-process
-      one on every workload (the RPC per rule).
+      check, ad6 included (distinct verdicts, D17.6).
+      Basis: V5 (every engine on every workload it finished), the
+      calibration (every engine on all seven workloads, wl_tum's 8,497 checks
+      included).
+  Z3  Reproducibility: for every workload x engine the calibration measured,
+      the median build_and_first_check_s of the stream cells lies within
+      0.67x-1.5x of the calibration's median.
+      Basis: no engine code has changed since the calibration but the
+      ingress classes (the calibration's translation, restored on
+      2026-10-20) and the Python levers (load-end RSS -22 %, build +3 % on
+      wl_berkeley k = 30).
+  Z4  ad6 answers every grid workload within the cap; wl_tum within 2 h.
+      Basis: V5's from-zero costs (at most 1.06 h, wl_i2 under flow); wl_tum
+      has no earlier ad6 measurement with checks, and the 2 h is scaled from
+      wl_up (433 s, 18,811 checks, a rule count of the same order).
+  Z5  wl_berkeley k = 1, per engine (alone, the memory available at the
+      start less 2 GB, ~59.6 GB on this machine; FaVe's load ~2,600 s before
+      the engine is handed a rule):
+      a. NDD-APKeep answers, 0 of 520, its t_build_s + t_check_s at most 3 h
+         and its live heap after the build 14-24 GB.
+         Basis: 2026-10-21, the same code: 1.40 h, 17.7 GB, peak 54.4 GB.
+      b. BDD-APKeep answers, 0 of 520, within the cap, its t_build_s +
+         t_check_s at most 6 h and its live heap after the build 14-30 GB.
+         Basis: V5's k = 1 (3,405 s, 13.4 GB live after GC at a 24 GB heap,
+         47.4 GB peak); FaVe hands the engine ~2x the rules (26.2 M on
+         ingress classes); NDD-APKeep's live heap grew 1.3x from V5 to FaVe.
+         The peak RSS is the risk: NDD-APKeep's 54.4 GB at the same heap
+         cap left 7.2 GB.
+      c. NetPlumber reaches the cap, not its memory limit, with peak RSS
+         below 35 GB.
+         Basis: V5's k = 3 (16.05 h, 23.3 GB), load exponent 2.45-2.50,
+         memory linear: at 12 h it holds ~4-5 M rules, ~21-28 GB with
+         FaVe's model; the limit is reached at ~11 M rules, after ~150 h.
+      d. VeriFlow-FR builds without a memory stop and reaches the cap in its
+         checks. The weakest prediction of the run: no measurement above
+         wl_i2's 77,841 rules (374 MB peak, V5). Its trie at the per-rule
+         cost of wl_i2 and wl_airtel1 (~1.5-3 KB) holds k = 1 in 20-40 GB
+         beside FaVe's model; a check walks the classes of 23 LPM tables
+         under the state bound, which took wl_stanford's 240 checks 1,283 s.
+      e. ad6 stops at its memory limit without a verdict.
+         Basis: 8.2-14.0 GB at 8,792-77,841 rules (V5, wl_stanford, wl_i2,
+         wl_up); k = 1 has 13.4 M.
+  Z6  The bridge's verdicts equal the in-process ones, cell for cell.
+  Z7  NetPlumber's from-zero wall in the live layout exceeds its in-process
+      build_and_first_check_s on every workload (the RPC per rule).
+      Basis: V5's live walls against the calibration, e.g., wl_up 22.8 s
+      against 4.8 s; wl_i2 is the one at risk (62.2 s against 65.0 s).
+  Contention and duration
   C1  The contention factor's median is at most 1.10 for every engine.
+      Basis: none measured on this machine; 4 pinned jobs on disjoint cores,
+      the memory bandwidth shared.
+  D1  Phase 1 ends within 14 days, all three phases within 15.
+      Basis: SIZE (10.3-12.7 days for phase 1, about a day for phases 2-3).
