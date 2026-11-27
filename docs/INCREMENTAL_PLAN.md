@@ -433,6 +433,23 @@ TNSM'21 measures only build-from-zero plus one verification.
      gets its own generated `RESULTS.md`; V5's stays as it is and links to
      it.
 
+- **D18. No footprint ablation; the oracle in the indicative run only**
+  (owner, 2026-11-27, reviewing the campaign overview).
+  1. **The D cells are cut**, from the D16 run and from the campaign: the
+     coarse footprint against the default and the witness/dead-ends
+     ablation (93 cells, ~35 % of D16's phase 1). They compare our
+     optimized footprint with our own naive one, which says little about
+     the engines. The footprints are described with our other engine
+     changes; the development results (5d, 5e) may be cited there as such.
+     The default footprint's effect stays measured in every stream cell
+     (selectivity, precision).
+  2. **The oracle (O3.3) runs in the D16 indicative run only**, the last
+     development step on the campaign's code, and not in the campaign
+     proper: checking it during development suffices. The campaign's
+     correctness rests on valid verdicts and the agreement across engines,
+     initial and per update (O3.2, `incremental_compare.py`).
+  D16 is 220 cells, phase 1 ~6.4-8.8 days (was 313, 10.3-12.7).
+
 ## 5. What is measured, per update
 
 For an update `u` applied to a built model with a cached verdict per check:
@@ -1096,7 +1113,8 @@ interface, or its address changing; no S4 edit makes one (D11 refused none).
      changed checks (distinct checks, not lines) must agree across every engine
      that ran the stream incrementally. A disagreement is a defect and voids the
      stream's selective numbers until explained.
-  3. **One untimed oracle run per measured cell**, same seeded stream, same
+  3. **One untimed oracle run per measured cell** (since D18: in the
+     indicative run only, not in the campaign proper), same seeded stream, same
      engine build: half (a) after every update on a seeded random sample of k
      checks; full (a) and (b) every N updates and at the end. **Budget: the
      cell's own limit**; k and N declared in the protocol. Checkpoints alone can

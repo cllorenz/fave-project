@@ -1,27 +1,5 @@
 [
  {
-  "name": "D_wl_airtel1_veriflow_s1_coarse",
-  "workload": "bench/wl_airtel1",
-  "engine": "veriflow",
-  "stream": "s1",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel2_veriflow_s1_coarse",
-  "workload": "bench/wl_airtel2",
-  "engine": "veriflow",
-  "stream": "s1",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
   "name": "A_wl_up_veriflow_s1",
   "workload": "bench/wl_up",
   "engine": "veriflow",
@@ -29,26 +7,6 @@
   "mem_mb": 4096,
   "limit-wall": 43200,
   "est_h": 12.0
- },
- {
-  "name": "D_wl_up_veriflow_s1_coarse",
-  "workload": "bench/wl_up",
-  "engine": "veriflow",
-  "stream": "s1",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_up_veriflow_s2_coarse",
-  "workload": "bench/wl_up",
-  "engine": "veriflow",
-  "stream": "s2",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "footprint": "coarse"
  },
  {
   "name": "A_wl_up_apkeep_s1",
@@ -89,46 +47,6 @@
   "oracle-every": 1000
  },
  {
-  "name": "D_wl_up_apkeep_s1_coarse",
-  "workload": "bench/wl_up",
-  "engine": "apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_up_apkeep_s2_coarse",
-  "workload": "bench/wl_up",
-  "engine": "apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_up_apkeep_s3_coarse",
-  "workload": "bench/wl_up",
-  "engine": "apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_up_ndd-apkeep_s1_coarse",
-  "workload": "bench/wl_up",
-  "engine": "ndd-apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "footprint": "coarse"
- },
- {
   "name": "A_wl_stanford_veriflow_s3",
   "workload": "bench/wl_stanford/stanford-json",
   "engine": "veriflow",
@@ -138,42 +56,6 @@
   "est_h": 12.0,
   "checks": "../checks.json",
   "files": "topology=device_topology.json,policies=probes.json"
- },
- {
-  "name": "D_wl_stanford_veriflow_s1_coarse",
-  "workload": "bench/wl_stanford/stanford-json",
-  "engine": "veriflow",
-  "stream": "s1",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "checks": "../checks.json",
-  "files": "topology=device_topology.json,policies=probes.json",
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_stanford_veriflow_s2_coarse",
-  "workload": "bench/wl_stanford/stanford-json",
-  "engine": "veriflow",
-  "stream": "s2",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "checks": "../checks.json",
-  "files": "topology=device_topology.json,policies=probes.json",
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_stanford_veriflow_s3_coarse",
-  "workload": "bench/wl_stanford/stanford-json",
-  "engine": "veriflow",
-  "stream": "s3",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "checks": "../checks.json",
-  "files": "topology=device_topology.json,policies=probes.json",
-  "footprint": "coarse"
  },
  {
   "name": "A_wl_i2_veriflow_s1",
@@ -209,42 +91,6 @@
   "files": "topology=device_topology.json,policies=probes.json",
   "oracle-sample": 50,
   "oracle-every": 1000
- },
- {
-  "name": "D_wl_i2_veriflow_s1_coarse",
-  "workload": "bench/wl_i2/i2-json",
-  "engine": "veriflow",
-  "stream": "s1",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "checks": "../checks.json",
-  "files": "topology=device_topology.json,policies=probes.json",
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_i2_veriflow_s2_coarse",
-  "workload": "bench/wl_i2/i2-json",
-  "engine": "veriflow",
-  "stream": "s2",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "checks": "../checks.json",
-  "files": "topology=device_topology.json,policies=probes.json",
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_i2_veriflow_s3_coarse",
-  "workload": "bench/wl_i2/i2-json",
-  "engine": "veriflow",
-  "stream": "s3",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "checks": "../checks.json",
-  "files": "topology=device_topology.json,policies=probes.json",
-  "footprint": "coarse"
  },
  {
   "name": "A_wl_i2_ndd-apkeep_s1",
@@ -318,30 +164,6 @@
   "oracle-every": 1000
  },
  {
-  "name": "D_wl_i2_ndd-apkeep_s1_coarse",
-  "workload": "bench/wl_i2/i2-json",
-  "engine": "ndd-apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "checks": "../checks.json",
-  "files": "topology=device_topology.json,policies=probes.json",
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_i2_ndd-apkeep_s2_coarse",
-  "workload": "bench/wl_i2/i2-json",
-  "engine": "ndd-apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "checks": "../checks.json",
-  "files": "topology=device_topology.json,policies=probes.json",
-  "footprint": "coarse"
- },
- {
   "name": "E_wl_tum_netplumber_s2_oracle",
   "workload": "bench/wl_tum",
   "engine": "netplumber",
@@ -410,46 +232,6 @@
   "est_h": 12.0,
   "oracle-sample": 50,
   "oracle-every": 1000
- },
- {
-  "name": "D_wl_tum_apkeep_s1_coarse",
-  "workload": "bench/wl_tum",
-  "engine": "apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_tum_apkeep_s2_coarse",
-  "workload": "bench/wl_tum",
-  "engine": "apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_tum_ndd-apkeep_s1_coarse",
-  "workload": "bench/wl_tum",
-  "engine": "ndd-apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_tum_ndd-apkeep_s2_coarse",
-  "workload": "bench/wl_tum",
-  "engine": "ndd-apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 12.0,
-  "footprint": "coarse"
  },
  {
   "name": "C_wl_cloud_apkeep_s4",
@@ -626,26 +408,6 @@
   "oracle-every": 1000
  },
  {
-  "name": "D_wl_up_ndd-apkeep_s2_coarse",
-  "workload": "bench/wl_up",
-  "engine": "ndd-apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 9.39,
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_up_veriflow_s3_coarse",
-  "workload": "bench/wl_up",
-  "engine": "veriflow",
-  "stream": "s3",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 9.38,
-  "footprint": "coarse"
- },
- {
   "name": "A_wl_cloud_apkeep_s1",
   "workload": "bench/wl_cloud",
   "engine": "apkeep",
@@ -653,46 +415,6 @@
   "mem_mb": 18432,
   "limit-wall": 43200,
   "est_h": 8.88
- },
- {
-  "name": "D_wl_cloud_apkeep_s1_coarse",
-  "workload": "bench/wl_cloud",
-  "engine": "apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 8.88,
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_cloud_apkeep_s1_witness",
-  "workload": "bench/wl_cloud",
-  "engine": "apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 8.88,
-  "footprint": "witness"
- },
- {
-  "name": "D_wl_cloud_apkeep_s1_dead-ends",
-  "workload": "bench/wl_cloud",
-  "engine": "apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 8.88,
-  "footprint": "dead-ends"
- },
- {
-  "name": "D_wl_tum_apkeep_s3_coarse",
-  "workload": "bench/wl_tum",
-  "engine": "apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 8.31,
-  "footprint": "coarse"
  },
  {
   "name": "E_wl_up_veriflow_s2_oracle",
@@ -754,16 +476,6 @@
   "est_h": 7.25
  },
  {
-  "name": "D_wl_tum_veriflow_s1_coarse",
-  "workload": "bench/wl_tum",
-  "engine": "veriflow",
-  "stream": "s1",
-  "mem_mb": 8192,
-  "limit-wall": 43200,
-  "est_h": 7.25,
-  "footprint": "coarse"
- },
- {
   "name": "E_wl_tum_netplumber_s4_oracle",
   "workload": "bench/wl_tum",
   "engine": "netplumber",
@@ -808,26 +520,6 @@
   "oracle-every": 1000
  },
  {
-  "name": "D_wl_tum_ndd-apkeep_s3_coarse",
-  "workload": "bench/wl_tum",
-  "engine": "ndd-apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 5.0,
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_up_ndd-apkeep_s3_coarse",
-  "workload": "bench/wl_up",
-  "engine": "ndd-apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 4.89,
-  "footprint": "coarse"
- },
- {
   "name": "A_wl_tum_veriflow_s2",
   "workload": "bench/wl_tum",
   "engine": "veriflow",
@@ -835,16 +527,6 @@
   "mem_mb": 8192,
   "limit-wall": 43200,
   "est_h": 4.72
- },
- {
-  "name": "D_wl_tum_veriflow_s2_coarse",
-  "workload": "bench/wl_tum",
-  "engine": "veriflow",
-  "stream": "s2",
-  "mem_mb": 8192,
-  "limit-wall": 43200,
-  "est_h": 4.72,
-  "footprint": "coarse"
  },
  {
   "name": "B_wl_tum_veriflow_s2_b10",
@@ -884,16 +566,6 @@
   "mem_mb": 8192,
   "limit-wall": 43200,
   "est_h": 4.48
- },
- {
-  "name": "D_wl_tum_veriflow_s3_coarse",
-  "workload": "bench/wl_tum",
-  "engine": "veriflow",
-  "stream": "s3",
-  "mem_mb": 8192,
-  "limit-wall": 43200,
-  "est_h": 4.48,
-  "footprint": "coarse"
  },
  {
   "name": "A_wl_up_ndd-apkeep_s3",
@@ -1024,28 +696,6 @@
   "est_h": 2.84
  },
  {
-  "name": "D_wl_airtel1_veriflow_s2_coarse",
-  "workload": "bench/wl_airtel1",
-  "engine": "veriflow",
-  "stream": "s2",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 2.83,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel2_veriflow_s2_coarse",
-  "workload": "bench/wl_airtel2",
-  "engine": "veriflow",
-  "stream": "s2",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 2.83,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
   "name": "A_wl_up_ndd-apkeep_s2",
   "workload": "bench/wl_up",
   "engine": "ndd-apkeep",
@@ -1074,36 +724,6 @@
   "mem_mb": 18432,
   "limit-wall": 43200,
   "est_h": 2.07
- },
- {
-  "name": "D_wl_cloud_apkeep_s2_coarse",
-  "workload": "bench/wl_cloud",
-  "engine": "apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 2.07,
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_cloud_apkeep_s2_witness",
-  "workload": "bench/wl_cloud",
-  "engine": "apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 2.07,
-  "footprint": "witness"
- },
- {
-  "name": "D_wl_cloud_apkeep_s2_dead-ends",
-  "workload": "bench/wl_cloud",
-  "engine": "apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 2.07,
-  "footprint": "dead-ends"
  },
  {
   "name": "B_wl_cloud_apkeep_s2_b10",
@@ -1195,36 +815,6 @@
   "est_h": 1.18
  },
  {
-  "name": "D_wl_cloud_apkeep_s3_coarse",
-  "workload": "bench/wl_cloud",
-  "engine": "apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 1.18,
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_cloud_apkeep_s3_witness",
-  "workload": "bench/wl_cloud",
-  "engine": "apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 1.18,
-  "footprint": "witness"
- },
- {
-  "name": "D_wl_cloud_apkeep_s3_dead-ends",
-  "workload": "bench/wl_cloud",
-  "engine": "apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 1.18,
-  "footprint": "dead-ends"
- },
- {
   "name": "B_wl_tum_ndd-apkeep_s2_b100",
   "workload": "bench/wl_tum",
   "engine": "ndd-apkeep",
@@ -1308,18 +898,6 @@
   "files": "topology=device_topology.json,policies=probes.json"
  },
  {
-  "name": "D_wl_stanford_ndd-apkeep_s1_coarse",
-  "workload": "bench/wl_stanford/stanford-json",
-  "engine": "ndd-apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.66,
-  "checks": "../checks.json",
-  "files": "topology=device_topology.json,policies=probes.json",
-  "footprint": "coarse"
- },
- {
   "name": "B_wl_i2_veriflow_s2_b100",
   "workload": "bench/wl_i2/i2-json",
   "engine": "veriflow",
@@ -1370,18 +948,6 @@
   "est_h": 0.51,
   "checks": "../checks.json",
   "files": "topology=device_topology.json,policies=probes.json"
- },
- {
-  "name": "D_wl_i2_ndd-apkeep_s3_coarse",
-  "workload": "bench/wl_i2/i2-json",
-  "engine": "ndd-apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.51,
-  "checks": "../checks.json",
-  "files": "topology=device_topology.json,policies=probes.json",
-  "footprint": "coarse"
  },
  {
   "name": "B_wl_stanford_veriflow_s2_b10",
@@ -1552,30 +1118,6 @@
   "files": "topology=device_topology.json,policies=probes.json"
  },
  {
-  "name": "D_wl_stanford_ndd-apkeep_s2_coarse",
-  "workload": "bench/wl_stanford/stanford-json",
-  "engine": "ndd-apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.22,
-  "checks": "../checks.json",
-  "files": "topology=device_topology.json,policies=probes.json",
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_stanford_ndd-apkeep_s3_coarse",
-  "workload": "bench/wl_stanford/stanford-json",
-  "engine": "ndd-apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.22,
-  "checks": "../checks.json",
-  "files": "topology=device_topology.json,policies=probes.json",
-  "footprint": "coarse"
- },
- {
   "name": "Z_wl_stanford_ad6",
   "workload": "bench/wl_stanford/stanford-json",
   "engine": "ad6",
@@ -1679,28 +1221,6 @@
   "oracle-every": 250
  },
  {
-  "name": "D_wl_airtel1_apkeep_s1_coarse",
-  "workload": "bench/wl_airtel1",
-  "engine": "apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.13,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel2_apkeep_s1_coarse",
-  "workload": "bench/wl_airtel2",
-  "engine": "apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.13,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
   "name": "C_wl_up_netplumber_s4",
   "workload": "bench/wl_up",
   "engine": "netplumber",
@@ -1709,38 +1229,6 @@
   "limit-wall": 43200,
   "est_h": 0.13,
   "limit-updates": 1000
- },
- {
-  "name": "D_wl_airtel1_ndd-apkeep_s1_coarse",
-  "workload": "bench/wl_airtel1",
-  "engine": "ndd-apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.12,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel2_ndd-apkeep_s1_coarse",
-  "workload": "bench/wl_airtel2",
-  "engine": "ndd-apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.12,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_cloud_veriflow_s1_coarse",
-  "workload": "bench/wl_cloud",
-  "engine": "veriflow",
-  "stream": "s1",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.12,
-  "footprint": "coarse"
  },
  {
   "name": "B_wl_up_veriflow_s2_b100",
@@ -1870,17 +1358,6 @@
   "batch": 10
  },
  {
-  "name": "D_wl_airtel1_ndd-apkeep_s2_coarse",
-  "workload": "bench/wl_airtel1",
-  "engine": "ndd-apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.08,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
   "name": "E_wl_airtel2_apkeep_s2_oracle",
   "workload": "bench/wl_airtel2",
   "engine": "apkeep",
@@ -1922,28 +1399,6 @@
   "mem_mb": 18432,
   "limit-wall": 43200,
   "est_h": 0.07,
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_ndd-apkeep_s1_witness",
-  "workload": "bench/wl_airtel1",
-  "engine": "ndd-apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.07,
-  "footprint": "witness",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_ndd-apkeep_s1_dead-ends",
-  "workload": "bench/wl_airtel1",
-  "engine": "ndd-apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.07,
-  "footprint": "dead-ends",
   "expect-violations": 0
  },
  {
@@ -2023,28 +1478,6 @@
   "limit-updates": 1000
  },
  {
-  "name": "D_wl_airtel1_apkeep_s2_coarse",
-  "workload": "bench/wl_airtel1",
-  "engine": "apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.06,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel2_ndd-apkeep_s2_coarse",
-  "workload": "bench/wl_airtel2",
-  "engine": "ndd-apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.06,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
   "name": "A_wl_airtel1_veriflow_s1",
   "workload": "bench/wl_airtel1",
   "engine": "veriflow",
@@ -2052,28 +1485,6 @@
   "mem_mb": 4096,
   "limit-wall": 43200,
   "est_h": 0.05,
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_veriflow_s1_witness",
-  "workload": "bench/wl_airtel1",
-  "engine": "veriflow",
-  "stream": "s1",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.05,
-  "footprint": "witness",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_veriflow_s1_dead-ends",
-  "workload": "bench/wl_airtel1",
-  "engine": "veriflow",
-  "stream": "s1",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.05,
-  "footprint": "dead-ends",
   "expect-violations": 0
  },
  {
@@ -2094,50 +1505,6 @@
   "mem_mb": 18432,
   "limit-wall": 43200,
   "est_h": 0.05,
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_apkeep_s1_witness",
-  "workload": "bench/wl_airtel1",
-  "engine": "apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.05,
-  "footprint": "witness",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_apkeep_s2_witness",
-  "workload": "bench/wl_airtel1",
-  "engine": "apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.05,
-  "footprint": "witness",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_apkeep_s1_dead-ends",
-  "workload": "bench/wl_airtel1",
-  "engine": "apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.05,
-  "footprint": "dead-ends",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_apkeep_s2_dead-ends",
-  "workload": "bench/wl_airtel1",
-  "engine": "apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.05,
-  "footprint": "dead-ends",
   "expect-violations": 0
  },
  {
@@ -2184,28 +1551,6 @@
   "expect-violations": 0
  },
  {
-  "name": "D_wl_airtel1_ndd-apkeep_s2_witness",
-  "workload": "bench/wl_airtel1",
-  "engine": "ndd-apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.05,
-  "footprint": "witness",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_ndd-apkeep_s2_dead-ends",
-  "workload": "bench/wl_airtel1",
-  "engine": "ndd-apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.05,
-  "footprint": "dead-ends",
-  "expect-violations": 0
- },
- {
   "name": "A_wl_airtel2_veriflow_s1",
   "workload": "bench/wl_airtel2",
   "engine": "veriflow",
@@ -2223,17 +1568,6 @@
   "mem_mb": 18432,
   "limit-wall": 43200,
   "est_h": 0.05,
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel2_apkeep_s2_coarse",
-  "workload": "bench/wl_airtel2",
-  "engine": "apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.05,
-  "footprint": "coarse",
   "expect-violations": 0
  },
  {
@@ -2278,16 +1612,6 @@
   "est_h": 0.05,
   "batch": 1000000000,
   "expect-violations": 0
- },
- {
-  "name": "D_wl_cloud_ndd-apkeep_s1_coarse",
-  "workload": "bench/wl_cloud",
-  "engine": "ndd-apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.05,
-  "footprint": "coarse"
  },
  {
   "name": "A_wl_up_netplumber_s1",
@@ -2363,39 +1687,6 @@
   "expect-violations": 0
  },
  {
-  "name": "D_wl_airtel1_ndd-apkeep_s3_coarse",
-  "workload": "bench/wl_airtel1",
-  "engine": "ndd-apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.04,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_ndd-apkeep_s3_witness",
-  "workload": "bench/wl_airtel1",
-  "engine": "ndd-apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.04,
-  "footprint": "witness",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_ndd-apkeep_s3_dead-ends",
-  "workload": "bench/wl_airtel1",
-  "engine": "ndd-apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.04,
-  "footprint": "dead-ends",
-  "expect-violations": 0
- },
- {
   "name": "A_wl_airtel2_apkeep_s2",
   "workload": "bench/wl_airtel2",
   "engine": "apkeep",
@@ -2449,17 +1740,6 @@
   "expect-violations": 0
  },
  {
-  "name": "D_wl_airtel2_ndd-apkeep_s3_coarse",
-  "workload": "bench/wl_airtel2",
-  "engine": "ndd-apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.04,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
   "name": "A_wl_airtel1_netplumber_s1",
   "workload": "bench/wl_airtel1",
   "engine": "netplumber",
@@ -2470,17 +1750,6 @@
   "expect-violations": 0
  },
  {
-  "name": "D_wl_airtel1_veriflow_s3_coarse",
-  "workload": "bench/wl_airtel1",
-  "engine": "veriflow",
-  "stream": "s3",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.03,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
   "name": "A_wl_airtel1_apkeep_s3",
   "workload": "bench/wl_airtel1",
   "engine": "apkeep",
@@ -2488,39 +1757,6 @@
   "mem_mb": 18432,
   "limit-wall": 43200,
   "est_h": 0.03,
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_apkeep_s3_coarse",
-  "workload": "bench/wl_airtel1",
-  "engine": "apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.03,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_apkeep_s3_witness",
-  "workload": "bench/wl_airtel1",
-  "engine": "apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.03,
-  "footprint": "witness",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_apkeep_s3_dead-ends",
-  "workload": "bench/wl_airtel1",
-  "engine": "apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.03,
-  "footprint": "dead-ends",
   "expect-violations": 0
  },
  {
@@ -2577,17 +1813,6 @@
   "expect-violations": 0
  },
  {
-  "name": "D_wl_airtel2_veriflow_s3_coarse",
-  "workload": "bench/wl_airtel2",
-  "engine": "veriflow",
-  "stream": "s3",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.03,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
   "name": "A_wl_airtel2_apkeep_s3",
   "workload": "bench/wl_airtel2",
   "engine": "apkeep",
@@ -2598,27 +1823,6 @@
   "expect-violations": 0
  },
  {
-  "name": "D_wl_airtel2_apkeep_s3_coarse",
-  "workload": "bench/wl_airtel2",
-  "engine": "apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.03,
-  "footprint": "coarse",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_cloud_veriflow_s2_coarse",
-  "workload": "bench/wl_cloud",
-  "engine": "veriflow",
-  "stream": "s2",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.03,
-  "footprint": "coarse"
- },
- {
   "name": "A_wl_cloud_ndd-apkeep_s1",
   "workload": "bench/wl_cloud",
   "engine": "ndd-apkeep",
@@ -2626,26 +1830,6 @@
   "mem_mb": 18432,
   "limit-wall": 43200,
   "est_h": 0.03
- },
- {
-  "name": "D_wl_cloud_ndd-apkeep_s1_witness",
-  "workload": "bench/wl_cloud",
-  "engine": "ndd-apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.03,
-  "footprint": "witness"
- },
- {
-  "name": "D_wl_cloud_ndd-apkeep_s1_dead-ends",
-  "workload": "bench/wl_cloud",
-  "engine": "ndd-apkeep",
-  "stream": "s1",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.03,
-  "footprint": "dead-ends"
  },
  {
   "name": "E_wl_airtel1_netplumber_s2_oracle",
@@ -2680,50 +1864,6 @@
   "expect-violations": 0
  },
  {
-  "name": "D_wl_airtel1_veriflow_s2_witness",
-  "workload": "bench/wl_airtel1",
-  "engine": "veriflow",
-  "stream": "s2",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.02,
-  "footprint": "witness",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_veriflow_s3_witness",
-  "workload": "bench/wl_airtel1",
-  "engine": "veriflow",
-  "stream": "s3",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.02,
-  "footprint": "witness",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_veriflow_s2_dead-ends",
-  "workload": "bench/wl_airtel1",
-  "engine": "veriflow",
-  "stream": "s2",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.02,
-  "footprint": "dead-ends",
-  "expect-violations": 0
- },
- {
-  "name": "D_wl_airtel1_veriflow_s3_dead-ends",
-  "workload": "bench/wl_airtel1",
-  "engine": "veriflow",
-  "stream": "s3",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.02,
-  "footprint": "dead-ends",
-  "expect-violations": 0
- },
- {
   "name": "E_wl_airtel2_netplumber_s2_oracle",
   "workload": "bench/wl_airtel2",
   "engine": "netplumber",
@@ -2755,16 +1895,6 @@
   "est_h": 0.02,
   "oracle-sample": 50,
   "oracle-every": 1000
- },
- {
-  "name": "D_wl_cloud_ndd-apkeep_s2_coarse",
-  "workload": "bench/wl_cloud",
-  "engine": "ndd-apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.02,
-  "footprint": "coarse"
  },
  {
   "name": "E_wl_cloud_veriflow_s4_oracle",
@@ -2909,16 +2039,6 @@
   "expect-violations": 0
  },
  {
-  "name": "D_wl_cloud_veriflow_s3_coarse",
-  "workload": "bench/wl_cloud",
-  "engine": "veriflow",
-  "stream": "s3",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.01,
-  "footprint": "coarse"
- },
- {
   "name": "A_wl_cloud_ndd-apkeep_s2",
   "workload": "bench/wl_cloud",
   "engine": "ndd-apkeep",
@@ -2965,56 +2085,6 @@
   "limit-wall": 43200,
   "est_h": 0.01,
   "batch": 1000000000
- },
- {
-  "name": "D_wl_cloud_ndd-apkeep_s3_coarse",
-  "workload": "bench/wl_cloud",
-  "engine": "ndd-apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.01,
-  "footprint": "coarse"
- },
- {
-  "name": "D_wl_cloud_ndd-apkeep_s2_witness",
-  "workload": "bench/wl_cloud",
-  "engine": "ndd-apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.01,
-  "footprint": "witness"
- },
- {
-  "name": "D_wl_cloud_ndd-apkeep_s3_witness",
-  "workload": "bench/wl_cloud",
-  "engine": "ndd-apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.01,
-  "footprint": "witness"
- },
- {
-  "name": "D_wl_cloud_ndd-apkeep_s2_dead-ends",
-  "workload": "bench/wl_cloud",
-  "engine": "ndd-apkeep",
-  "stream": "s2",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.01,
-  "footprint": "dead-ends"
- },
- {
-  "name": "D_wl_cloud_ndd-apkeep_s3_dead-ends",
-  "workload": "bench/wl_cloud",
-  "engine": "ndd-apkeep",
-  "stream": "s3",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.01,
-  "footprint": "dead-ends"
  },
  {
   "name": "A_wl_up_netplumber_s3",
@@ -3214,66 +2284,6 @@
   "est_h": 0.0,
   "oracle-sample": 50,
   "oracle-every": 1000
- },
- {
-  "name": "D_wl_cloud_veriflow_s1_witness",
-  "workload": "bench/wl_cloud",
-  "engine": "veriflow",
-  "stream": "s1",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.0,
-  "footprint": "witness"
- },
- {
-  "name": "D_wl_cloud_veriflow_s2_witness",
-  "workload": "bench/wl_cloud",
-  "engine": "veriflow",
-  "stream": "s2",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.0,
-  "footprint": "witness"
- },
- {
-  "name": "D_wl_cloud_veriflow_s3_witness",
-  "workload": "bench/wl_cloud",
-  "engine": "veriflow",
-  "stream": "s3",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.0,
-  "footprint": "witness"
- },
- {
-  "name": "D_wl_cloud_veriflow_s1_dead-ends",
-  "workload": "bench/wl_cloud",
-  "engine": "veriflow",
-  "stream": "s1",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.0,
-  "footprint": "dead-ends"
- },
- {
-  "name": "D_wl_cloud_veriflow_s2_dead-ends",
-  "workload": "bench/wl_cloud",
-  "engine": "veriflow",
-  "stream": "s2",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.0,
-  "footprint": "dead-ends"
- },
- {
-  "name": "D_wl_cloud_veriflow_s3_dead-ends",
-  "workload": "bench/wl_cloud",
-  "engine": "veriflow",
-  "stream": "s3",
-  "mem_mb": 4096,
-  "limit-wall": 43200,
-  "est_h": 0.0,
-  "footprint": "dead-ends"
  },
  {
   "name": "A_wl_stanford_netplumber_s1",

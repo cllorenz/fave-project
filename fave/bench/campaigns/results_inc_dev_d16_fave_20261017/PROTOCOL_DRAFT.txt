@@ -29,9 +29,12 @@ WHAT IS BEING RUN  (make_queue.py writes the three queues; run.sh)
   each (D17.8), V5's limit class per cell -- 32 GB RSS, 2 GB available-memory
   floor (a floor stop is a machine stop) -- 12 h wall, packing by reservation
   within 56,000 MB (D17.5); longest estimated first:
-    Stream cells (D15/D16, through FaVe), 299: A S1-S3 78, B S2 at batches
-      10/100/all 78, C S4 12, D coarse and the indicative footprints 93, E the
-      oracle 38 -- BDD-APKeep's wl_cloud cells included since their trial.
+    Stream cells (D15/D16, through FaVe), 206: A S1-S3 78, B S2 at batches
+      10/100/all 78, C S4 12, E the oracle 38 (in this run only, not in the
+      campaign proper: owner, 2026-11-27) -- BDD-APKeep's wl_cloud cells
+      included since their trial. D, the coarse footprint and the footprint
+      ablation (93 cells), is cut (owner, 2026-11-27: it compares our
+      default footprint with our own naive one).
       EVERY stream cell first measures the workload from zero (D17.2-3):
       t_start_s, t_load_s (the model without the generators' links), t_build_s
       (the links -- NetPlumber's propagation -- and the engine's build),
@@ -66,11 +69,12 @@ WHAT IS BEING RUN  (make_queue.py writes the three queues; run.sh)
   directories beside), cell_table.py's converged tables (D17.11).
 
 SIZE  (estimates for the queue's order, not results)
-  Phase 1: ~10.3 days if the 6 from-zero cells with no earlier data (the
-  five wl_berkeley k = 1 cells, ad6 on wl_tum) take an hour each, ~12.7
-  days if each reached the cap; the stream cells alone ~10.1 days.
-  (Before the cuts: 10.7 and 17.3 days; the queue's packing simulated, 4
-  slots, 56,000 MB, longest first, alone cells exclusive.)
+  Phase 1: ~6.4 days if the 6 from-zero cells with no earlier data (the
+  five wl_berkeley k = 1 cells, ad6 on wl_tum) take an hour each, ~8.8
+  days if each reached the cap; the stream cells alone ~6.2 days.
+  (Before the wl_berkeley cut: 10.7 and 17.3 days; before the D cut: 10.3
+  and 12.7; the queue's packing simulated, 4 slots, 56,000 MB, longest
+  first, alone cells exclusive.)
   Phases 2 and 3: about a day together (V5's from-zero costs; VeriFlow-FR on
   wl_tum alone ~3.3 h).
 
@@ -133,12 +137,12 @@ PREDICTIONS  (each with its basis; scored in FINDINGS against the records,
       Basis: 0 of 6,445 updates in the calibration, 0 of 915 S4 edits in the
       refusal check on ingress classes (2026-10-20).
   The cap (projections.json, the calibration's mean rates over each cell's
-  first 50 updates; 286 stream cells have a projection, 13 have none)
-  P6  The 25 stream cells projected at 1.5x the cap or more reach it, and so
-      do C_wl_up_apkeep_s4 and E_wl_up_apkeep_s4_oracle (the 6 h rerun of
-      2026-10-20: 49 s per edit after an 883 s build, i.e., ~14 h for 1,000
-      edits). The 249 projected at 0.8x the cap or less end before it.
-      No prediction for the other 11 cells projected between 0.8x and 1.5x:
+  first 50 updates; 194 stream cells have a projection, 12 have none)
+  P6  The 12 stream cells projected at 1.5x the cap or more reach it, and so
+      does C_wl_up_apkeep_s4 (the 6 h rerun of 2026-10-20: 49 s per edit
+      after an 883 s build, i.e., ~14 h for 1,000 edits). The 176 projected
+      at 0.8x the cap or less end before it.
+      No prediction for the other 5 cells projected between 0.8x and 1.5x:
       the calibration's re-send times include the leak, so their
       projections are high by an unknown share.
   P7  Of the 13 stream cells without a projection: C_wl_tum_apkeep_s4 ends
@@ -148,12 +152,7 @@ PREDICTIONS  (each with its basis; scored in FINDINGS against the records,
       calibration). E_wl_tum_apkeep_s4_oracle and
       E_wl_tum_ndd-apkeep_s4_oracle end before it (the probe under P2: 0.66
       and 0.32 h for 260 edits with two from-zero checkpoints, i.e., ~2.5
-      and ~1.2 h for 1,000 edits with four). No prediction for the other 9.
-  P8  For the three footprinted engines on every workload where both cells
-      record updates, the A S2 cell's median t_total is at most that of its
-      D (coarse) cell.
-      Basis: the calibration, 16 of 16 pairs, the closest wl_i2 NDD-APKeep
-      (1,712 against 1,745 ms, 2 %), the one pair at risk.
+      and ~1.2 h for 1,000 edits with four). No prediction for the other 8.
   From zero
   Z1  Every from-zero sample of a workload x engine gives the same verdicts.
   Z2  Every engine that answers a workload agrees with the others on every
@@ -208,5 +207,5 @@ PREDICTIONS  (each with its basis; scored in FINDINGS against the records,
   C1  The contention factor's median is at most 1.10 for every engine.
       Basis: none measured on this machine; 4 pinned jobs on disjoint cores,
       the memory bandwidth shared.
-  D1  Phase 1 ends within 14 days, all three phases within 15.
-      Basis: SIZE (10.3-12.7 days for phase 1, about a day for phases 2-3).
+  D1  Phase 1 ends within 10 days, all three phases within 11.
+      Basis: SIZE (6.4-8.8 days for phase 1, about a day for phases 2-3).

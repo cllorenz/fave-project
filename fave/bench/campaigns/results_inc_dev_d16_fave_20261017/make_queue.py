@@ -1,5 +1,6 @@
 """The D16 indicative run through FaVe, CONVERGED (INCREMENTAL_PLAN.md D13,
-D15, D16, D17): the stream cells, from-zero-only cells (ad6, the wl_berkeley
+D15, D16, D17): the stream cells (kinds A, B, C and E; D cut, owner,
+2026-11-27), from-zero-only cells (ad6, the wl_berkeley
 series), recorded stops, a contention sample and bridge cells. Writes
 queue.json (incremental_queue.py: everything but the two below),
 contention_queue.json (serial, unpinned) and bridge_queue.json
@@ -32,8 +33,6 @@ GRID = tuple(WL)                                    # D13 as cut by D15
 ENGINES = ('netplumber', 'veriflow', 'apkeep', 'ndd-apkeep')
 NO_CELL = {('wl_stanford', 'apkeep'), ('wl_i2', 'apkeep')}     # D13
 S4_WL = ('wl_cloud', 'wl_up', 'wl_tum')             # D15
-FOOTPRINTED = ('veriflow', 'apkeep', 'ndd-apkeep')
-INDICATIVE = ('wl_cloud', 'wl_airtel1')             # D15: witness / dead ends alone
 CAP_S = 12 * 3600                                   # D16
 S4_N = 1000
 
@@ -96,13 +95,13 @@ for w in GRID:
             add('A_%s_%s_%s' % (w, e, s), w, e, s)
         for b in (10, 100, 0):                                          # B
             add('B_%s_%s_s2_b%s' % (w, e, b or 'all'), w, e, 's2', batch=(b or 10 ** 9))
+        # E, the oracle: in this indicative run only, not in the campaign
+        # proper (owner, 2026-11-27: checking it during development suffices)
         add('E_%s_%s_s2_oracle' % (w, e), w, e, 's2',                   # E
             **{'oracle-sample': 50, 'oracle-every': 1000})
-        if e in FOOTPRINTED:                                            # D
-            modes = ['coarse'] + (['witness', 'dead-ends'] if w in INDICATIVE else [])
-            for m in modes:
-                for s in ('s1', 's2', 's3'):
-                    add('D_%s_%s_%s_%s' % (w, e, s, m), w, e, s, footprint=m)
+        # D, the coarse footprint and the footprint ablation: cut (owner,
+        # 2026-11-27): it compares our default footprint with our own naive
+        # one; the footprints are described with our other engine changes
 for w in S4_WL:                                                         # C, E on S4
     for e in ENGINES:
         add('C_%s_%s_s4' % (w, e), w, e, 's4', **{'limit-updates': S4_N})
