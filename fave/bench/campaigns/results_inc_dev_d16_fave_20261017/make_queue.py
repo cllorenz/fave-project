@@ -108,13 +108,14 @@ for w in S4_WL:                                                         # C, E o
         add('E_%s_%s_s4_oracle' % (w, e), w, e, 's4',
             **{'limit-updates': S4_N, 'oracle-sample': 50, 'oracle-every': 250})
 # --- from zero only (D17.10) ----------------------------------------------
-#: ad6 as V5 ran it: rank grounding, cadical195; wl_i2 answers only under
-#: flow grounding (V5 +F, results_v5_i2_ad6_flow_20261008)
-AD6 = {w: {'ad6-grounding': 'rank', 'ad6-solver': 'cadical195'} for w in GRID}
-AD6['wl_i2'] = {'ad6-grounding': 'flow', 'ad6-solver': 'cadical195'}
-#: V5's from-zero cost where it has one (RESULTS.md section 2), else the cap
-AD6_H = {'wl_airtel1': 0.01, 'wl_airtel2': 0.01, 'wl_cloud': 0.02, 'wl_up': 0.12,
-         'wl_stanford': 0.22, 'wl_i2': 1.06}
+#: ad6 under flow grounding everywhere, cadical195 (owner, 2026-11-27, for
+#: simplicity; V5 ran rank but flow on wl_i2). Rank against flow and a rule
+#: for choosing: the campaign overview's appendix, AD6_PLAN.md 9.33-9.34
+AD6_FLOW = {'ad6-grounding': 'flow', 'ad6-solver': 'cadical195'}
+AD6 = {w: AD6_FLOW for w in GRID}
+#: flow's from-zero cost where it was measured (AD6_PLAN.md 9.33-9.34:
+#: wl_stanford 503 s, wl_i2 1.06 h, wl_up no answer within 6 h), else the cap
+AD6_H = {'wl_stanford': 0.14, 'wl_i2': 1.06, 'wl_up': CAP_S / 3600}
 #: ad6's from-zero peaks in V5 go to 14 GB (wl_up): a JVM-sized reservation
 AD6_MB = 18432
 
@@ -158,7 +159,7 @@ for k in SERIES_K:
         add_z('Z_wl_berkeley_k%d_%s' % (k, e),
               'bench/campaigns/results_inc_dev_d16_fave_20261017/inputs/wl_berkeley_k%d' % k,
               e, BERK_H.get((e, k), CAP_S / 3600), mb,
-              **({'ad6-grounding': 'rank', 'ad6-solver': 'cadical195'} if e == 'ad6' else {}))
+              **(AD6_FLOW if e == 'ad6' else {}))
 # k = 1: once per engine, alone, the machine's memory (owner, 2026-10-19)
 for e in BERKELEY:
     add_z('Z_wl_berkeley_k1_%s' % e,
@@ -174,7 +175,7 @@ for e in BERKELEY:
           # answered k = 1 with (17.7 GB live; the default quarter of RAM is
           # below it; results_python_memory_20261021/FINDINGS_k1.txt)
           **({'jvm-xmx': '32g'} if e in ('apkeep', 'ndd-apkeep') else {}),
-          **({'ad6-grounding': 'rank', 'ad6-solver': 'cadical195'} if e == 'ad6' else {}))
+          **(AD6_FLOW if e == 'ad6' else {}))
 
 # declared violation counts (V5 declared these, D17.6)
 for c in cells:
@@ -191,11 +192,17 @@ contention = [dict(c, name=c['name'].replace('Z_', 'K_', 1)) for c in cells
     {'name': 'K_%s_%s' % (w, e), 'workload': WL[w][0], 'engine': e, 'stream': 'z',
      'mem_mb': 0, 'limit-wall': CAP_S, 'est_h': 0, **WL[w][1]}
     for w in ('wl_airtel1', 'wl_up') for e in ENGINES]
-contention += [dict(c, name='K_wl_up_ad6') for c in cells if c['name'] == 'Z_wl_up_ad6']
+# ad6's second sample on wl_stanford: under flow, wl_up reaches the cap
+contention += [dict(c, name='K_wl_stanford_ad6') for c in cells
+               if c['name'] == 'Z_wl_stanford_ad6']
 with open(os.path.join(HERE, 'contention_queue.json'), 'w') as out:
     json.dump(contention, out, indent=1)
 
 # --- the bridge (D17.4): V5's live layout on the same inputs, cell_queue.py ----
+# In this indicative run only, not in the campaign proper (owner, 2026-11-27).
+#: ad6 under flow on the workloads with thousands of checks is expected to
+#: reach the cap: a timeout relates nothing, so the bridge leaves them out
+BRIDGE_OUT = {('wl_up', 'ad6'), ('wl_tum', 'ad6')}
 V5_BACKEND = {'netplumber': {'backend': 'netplumber'}, 'veriflow': {'backend': 'veriflow'},
               'apkeep': {'backend': 'apkeep', 'apkeep-engine': 'bdd'},
               'ndd-apkeep': {'backend': 'apkeep', 'apkeep-engine': 'ndd-apkeep'},
@@ -203,7 +210,7 @@ V5_BACKEND = {'netplumber': {'backend': 'netplumber'}, 'veriflow': {'backend': '
 bridge = []
 for w in GRID:
     for e in ENGINES + ('ad6',):
-        if (w, e) in NO_CELL:
+        if (w, e) in NO_CELL or (w, e) in BRIDGE_OUT:
             continue
         cell = {'name': 'bridge_%s_%s' % (w, e), 'workload': w, **V5_BACKEND[e],
                 'limit-class': 'dev', 'limit-wall': CAP_S, 'limit-rss': 32768,

@@ -6,8 +6,8 @@
   "stream": "z",
   "mem_mb": 18432,
   "limit-wall": 43200,
-  "est_h": 0.01,
-  "ad6-grounding": "rank",
+  "est_h": 12.0,
+  "ad6-grounding": "flow",
   "ad6-solver": "cadical195",
   "expect-violations": 0
  },
@@ -84,14 +84,16 @@
   "est_h": 0
  },
  {
-  "name": "K_wl_up_ad6",
-  "workload": "bench/wl_up",
+  "name": "K_wl_stanford_ad6",
+  "workload": "bench/wl_stanford/stanford-json",
   "engine": "ad6",
   "stream": "z",
   "mem_mb": 18432,
   "limit-wall": 43200,
-  "est_h": 0.12,
-  "ad6-grounding": "rank",
+  "est_h": 0.14,
+  "checks": "../checks.json",
+  "files": "topology=device_topology.json,policies=probes.json",
+  "ad6-grounding": "flow",
   "ad6-solver": "cadical195"
  }
 ]

@@ -322,6 +322,52 @@
   "oracle-every": 250
  },
  {
+  "name": "Z_wl_airtel1_ad6",
+  "workload": "bench/wl_airtel1",
+  "engine": "ad6",
+  "stream": "z",
+  "mem_mb": 18432,
+  "limit-wall": 43200,
+  "est_h": 12.0,
+  "ad6-grounding": "flow",
+  "ad6-solver": "cadical195",
+  "expect-violations": 0
+ },
+ {
+  "name": "Z_wl_airtel2_ad6",
+  "workload": "bench/wl_airtel2",
+  "engine": "ad6",
+  "stream": "z",
+  "mem_mb": 18432,
+  "limit-wall": 43200,
+  "est_h": 12.0,
+  "ad6-grounding": "flow",
+  "ad6-solver": "cadical195",
+  "expect-violations": 0
+ },
+ {
+  "name": "Z_wl_cloud_ad6",
+  "workload": "bench/wl_cloud",
+  "engine": "ad6",
+  "stream": "z",
+  "mem_mb": 18432,
+  "limit-wall": 43200,
+  "est_h": 12.0,
+  "ad6-grounding": "flow",
+  "ad6-solver": "cadical195"
+ },
+ {
+  "name": "Z_wl_up_ad6",
+  "workload": "bench/wl_up",
+  "engine": "ad6",
+  "stream": "z",
+  "mem_mb": 18432,
+  "limit-wall": 43200,
+  "est_h": 12.0,
+  "ad6-grounding": "flow",
+  "ad6-solver": "cadical195"
+ },
+ {
   "name": "Z_wl_tum_ad6",
   "workload": "bench/wl_tum",
   "engine": "ad6",
@@ -329,7 +375,7 @@
   "mem_mb": 18432,
   "limit-wall": 43200,
   "est_h": 12.0,
-  "ad6-grounding": "rank",
+  "ad6-grounding": "flow",
   "ad6-solver": "cadical195"
  },
  {
@@ -393,7 +439,7 @@
   "alone": true,
   "limit-rss-margin": 2048,
   "memory-floor": 0,
-  "ad6-grounding": "rank",
+  "ad6-grounding": "flow",
   "ad6-solver": "cadical195"
  },
  {
@@ -1118,19 +1164,6 @@
   "files": "topology=device_topology.json,policies=probes.json"
  },
  {
-  "name": "Z_wl_stanford_ad6",
-  "workload": "bench/wl_stanford/stanford-json",
-  "engine": "ad6",
-  "stream": "z",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.22,
-  "checks": "../checks.json",
-  "files": "topology=device_topology.json,policies=probes.json",
-  "ad6-grounding": "rank",
-  "ad6-solver": "cadical195"
- },
- {
   "name": "B_wl_up_ndd-apkeep_s2_b100",
   "workload": "bench/wl_up",
   "engine": "ndd-apkeep",
@@ -1221,6 +1254,19 @@
   "oracle-every": 250
  },
  {
+  "name": "Z_wl_stanford_ad6",
+  "workload": "bench/wl_stanford/stanford-json",
+  "engine": "ad6",
+  "stream": "z",
+  "mem_mb": 18432,
+  "limit-wall": 43200,
+  "est_h": 0.14,
+  "checks": "../checks.json",
+  "files": "topology=device_topology.json,policies=probes.json",
+  "ad6-grounding": "flow",
+  "ad6-solver": "cadical195"
+ },
+ {
   "name": "C_wl_up_netplumber_s4",
   "workload": "bench/wl_up",
   "engine": "netplumber",
@@ -1286,17 +1332,6 @@
   "checks": "../checks.json",
   "files": "topology=device_topology.json,policies=probes.json",
   "batch": 1000000000
- },
- {
-  "name": "Z_wl_up_ad6",
-  "workload": "bench/wl_up",
-  "engine": "ad6",
-  "stream": "z",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.12,
-  "ad6-grounding": "rank",
-  "ad6-solver": "cadical195"
  },
  {
   "name": "E_wl_airtel1_apkeep_s2_oracle",
@@ -1909,17 +1944,6 @@
   "oracle-every": 250
  },
  {
-  "name": "Z_wl_cloud_ad6",
-  "workload": "bench/wl_cloud",
-  "engine": "ad6",
-  "stream": "z",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.02,
-  "ad6-grounding": "rank",
-  "ad6-solver": "cadical195"
- },
- {
   "name": "A_wl_airtel1_netplumber_s2",
   "workload": "bench/wl_airtel1",
   "engine": "netplumber",
@@ -2104,30 +2128,6 @@
   "limit-wall": 43200,
   "est_h": 0.01,
   "limit-updates": 1000
- },
- {
-  "name": "Z_wl_airtel1_ad6",
-  "workload": "bench/wl_airtel1",
-  "engine": "ad6",
-  "stream": "z",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.01,
-  "ad6-grounding": "rank",
-  "ad6-solver": "cadical195",
-  "expect-violations": 0
- },
- {
-  "name": "Z_wl_airtel2_ad6",
-  "workload": "bench/wl_airtel2",
-  "engine": "ad6",
-  "stream": "z",
-  "mem_mb": 18432,
-  "limit-wall": 43200,
-  "est_h": 0.01,
-  "ad6-grounding": "rank",
-  "ad6-solver": "cadical195",
-  "expect-violations": 0
  },
  {
   "name": "A_wl_airtel1_netplumber_s3",

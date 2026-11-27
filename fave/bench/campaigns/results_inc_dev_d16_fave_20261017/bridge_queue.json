@@ -64,7 +64,7 @@
   "status-every": 60,
   "reuse-inputs": true,
   "no-anomalies": true,
-  "engine-options": "--grounding rank --solver cadical195",
+  "engine-options": "--grounding flow --solver cadical195",
   "expect-violations": 0
  },
  {
@@ -132,7 +132,7 @@
   "status-every": 60,
   "reuse-inputs": true,
   "no-anomalies": true,
-  "engine-options": "--grounding rank --solver cadical195",
+  "engine-options": "--grounding flow --solver cadical195",
   "expect-violations": 0
  },
  {
@@ -196,7 +196,7 @@
   "status-every": 60,
   "reuse-inputs": true,
   "no-anomalies": true,
-  "engine-options": "--grounding rank --solver cadical195"
+  "engine-options": "--grounding flow --solver cadical195"
  },
  {
   "name": "bridge_wl_up_netplumber",
@@ -249,19 +249,6 @@
   "no-anomalies": true
  },
  {
-  "name": "bridge_wl_up_ad6",
-  "workload": "wl_up",
-  "backend": "ad6",
-  "limit-class": "dev",
-  "limit-wall": 43200,
-  "limit-rss": 32768,
-  "memory-floor": 2000,
-  "status-every": 60,
-  "reuse-inputs": true,
-  "no-anomalies": true,
-  "engine-options": "--grounding rank --solver cadical195"
- },
- {
   "name": "bridge_wl_stanford_netplumber",
   "workload": "wl_stanford",
   "backend": "netplumber",
@@ -309,7 +296,7 @@
   "status-every": 60,
   "reuse-inputs": true,
   "no-anomalies": true,
-  "engine-options": "--grounding rank --solver cadical195"
+  "engine-options": "--grounding flow --solver cadical195"
  },
  {
   "name": "bridge_wl_i2_netplumber",
@@ -410,18 +397,5 @@
   "status-every": 60,
   "reuse-inputs": true,
   "no-anomalies": true
- },
- {
-  "name": "bridge_wl_tum_ad6",
-  "workload": "wl_tum",
-  "backend": "ad6",
-  "limit-class": "dev",
-  "limit-wall": 43200,
-  "limit-rss": 32768,
-  "memory-floor": 2000,
-  "status-every": 60,
-  "reuse-inputs": true,
-  "no-anomalies": true,
-  "engine-options": "--grounding rank --solver cadical195"
  }
 ]

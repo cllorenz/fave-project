@@ -450,6 +450,24 @@ TNSM'21 measures only build-from-zero plus one verification.
      initial and per update (O3.2, `incremental_compare.py`).
   D16 is 220 cells, phase 1 ~6.4-8.8 days (was 313, 10.3-12.7).
 
+- **D19. The bridge in the indicative run only; ad6 under flow grounding**
+  (owner, 2026-11-27).
+  1. **The bridge cells (D17.4) run in the D16 indicative run only**, not
+     in the campaign proper. They bound what the in-process layout leaves
+     out of a deployed FaVe (process boundary, RPC), for the threats to
+     validity. ad6 on wl_up and wl_tum is left out of the bridge, being
+     expected at the cap under flow (item 2).
+  2. **ad6 runs under flow grounding everywhere**, with cadical195, for
+     simplicity (it was rank, flow on wl_i2 only, D16 Q2). Flow solves
+     each check with a fresh solver and scales with the model; rank shares
+     one session across the checks and scales with their number
+     (AD6_PLAN.md 9.33-9.34: wl_stanford flow 3.65x faster, wl_up flow no
+     answer within 6 h against rank's 688 s, wl_i2 rank out of memory).
+     Hence, ad6 is expected at the cap on wl_up and possibly wl_tum. The
+     findings on rank and a rule for choosing the grounding go to the
+     campaign overview's appendix. The contention sample takes ad6's second
+     sample on wl_stanford instead of wl_up.
+
 ## 5. What is measured, per update
 
 For an update `u` applied to a built model with a cached verdict per check:
