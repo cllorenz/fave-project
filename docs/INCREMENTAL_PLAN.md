@@ -478,9 +478,27 @@ TNSM'21 measures only build-from-zero plus one verification.
   change is the expected answer. Reproduced on 45a6ab79 (first 12 updates:
   4 batches disagree). Every other stream of the calibration agrees (42 of
   44). The per-engine oracle cannot see it: NDD-APKeep's from-zero rebuild
-  uses the same translation. BDD-APKeep has no wl_stanford cells. Not yet
-  investigated; a candidate is the staged routers' collapsed out stage
-  (`_collapse_out_stage`) under `set_link`.
+  uses the same translation. BDD-APKeep has no wl_stanford cells.
+  **Cause (investigated 2026-11-27):** wl_stanford's mid stages hold 552
+  rules with SEVERAL Forward actions, i.e., a route out of several ports
+  at once (to both backbone routers); no other grid workload has one. The
+  APKeep adapter's `_out_ports` returns the first Forward action's ports
+  only, so both APKeep engines model single-path forwarding there. With
+  every link up, one path suffices and the initial verdicts agree; a link
+  failure on the kept path exposes it. Shown by experiment (monkeypatch):
+  NetPlumber with each rule cut to its first Forward action flips exactly
+  NDD-APKeep's 9 checks for pozb_rtr's uplink. The engine edges are right
+  (`set_link` takes down exactly the one physical edge). O6's refusal of
+  multi-port rules was decided (2026-10-09) but never implemented, and it
+  would not have caught this form (several actions, one port each).
+  **Remedies (owner):** (a) implement O6's refusal for both forms: the
+  APKeep engines then refuse wl_stanford (NDD-APKeep loses its column;
+  BDD-APKeep is recorded as a timeout there anyway); (b) a fan-out in the
+  adapter: such a rule forwards to one synthetic port whose topology links
+  go to each target -- APKeep's topology maps a port to a SET of neighbours
+  (`Network.topology`), and `ReachabilityChecker` follows every connected
+  port (line 339), so no fork change is needed; (c) keep it, documented as
+  a trait with its effect on wl_stanford's S3.
 
 ## 5. What is measured, per update
 
