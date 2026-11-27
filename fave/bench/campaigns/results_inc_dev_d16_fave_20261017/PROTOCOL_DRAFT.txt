@@ -224,7 +224,10 @@ PREDICTIONS  (each with its basis; scored in FINDINGS against the records,
          wl_i2's 77,841 rules (374 MB peak, V5). Its trie at the per-rule
          cost of wl_i2 and wl_airtel1 (~1.5-3 KB) holds k = 1 in 20-40 GB
          beside FaVe's model; a check walks the classes of 23 LPM tables
-         under the state bound, which took wl_stanford's 240 checks 1,283 s.
+         under the 4 M-state bound, which took wl_stanford's 240 checks
+         269 s (1,283 s under the earlier 1 M bound). A from-zero-only cell
+         runs with tracking off, so the early exit applies (wl_tum's first
+         check 11,944 -> 8,141 s).
       e. ad6 (flow) stops at its memory limit without a verdict.
          Basis: flow peaked at 10.5 GB on wl_i2's 77,841 rules (V5) and
          8.2-14.0 GB across V5's larger ad6 cells; k = 1 has 13.4 M.
@@ -235,7 +238,10 @@ PREDICTIONS  (each with its basis; scored in FINDINGS against the records,
       against 4.8 s; wl_i2 is the one at risk (62.2 s against 65.0 s).
   Contention and duration
   C1  The contention factor's median is at most 1.10 for every engine.
-      Basis: none measured on this machine; 4 pinned jobs on disjoint cores,
-      the memory bandwidth shared.
+      Basis: APKeep's build + first check, serial against 4 in parallel,
+      median ratio 1.04 (0.88-1.22) over 12 pairs (calibration against the
+      structure-cost run; INCREMENTAL_PLAN.md D17.8); 4 pinned jobs on
+      disjoint cores, the memory bandwidth shared. Single pairs may exceed
+      1.10; C1 concerns the medians.
   D1  Phase 1 ends within 10 days, all three phases within 11.
       Basis: SIZE (6.5-9.5 days for phase 1, about a day for phases 2-3).
