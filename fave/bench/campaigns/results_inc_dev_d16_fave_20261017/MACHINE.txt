@@ -1,0 +1,22 @@
+# Machine record, recorded before anything ran (INCREMENTAL_PLAN.md D17.7)
+# Date: 2026-11-27T15:33:32Z
+
+git_head          70b479a4e313ecc0168598b9e1d25d740cf460eb
+git_branch        ai
+git_describe      70b479a4 D16 draft: Z5d's basis at the 4 M-state bound and with the early exit; C1's basis, the preliminary 1.04 median (owner review)
+git_dirty         no
+kernel            7.0.0-31-generic
+os                Ubuntu 24.04.4 LTS
+nproc             16
+cpu_model         AMD EPYC-Genoa Processor
+
+## memory
+  total        used        free      shared  buff/cache   available
+  Mem:           64294        2699       54082           5        8743       61595
+  Swap:              0           0           0
+  swap: 0 device(s)  <-- ZERO SWAP: an overshoot is the OOM killer, not a slowdown
+
+## disk
+  Filesystem      Size  Used Avail Use% Mounted on
+  shm              64M     0   64M   0% /dev/shm
+  /dev/sda1        96G   43G   54G  45% /home/ubuntu/fave-project

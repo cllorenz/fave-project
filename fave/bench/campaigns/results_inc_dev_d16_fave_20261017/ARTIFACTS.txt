@@ -1,0 +1,26 @@
+# Build artifacts (INCREMENTAL_PLAN.md D17.7)
+# Date: 2026-11-27T15:33:32Z
+
+## artifact hashes (identity within this campaign)
+  a79b2d7edfffb740243b848fb61068aed94ce52ea2275b9d2fce821eb9a5d500  ../apkeep/target/apkeep-1.0.0.jar
+  7dd81ddcadd7d3288c04d87cc66fa51a2b549e7a984a1b4dce108fb0abcb96a7  ../ndd/target/ndd-1.0.1-jar-with-dependencies.jar
+  3d4fbd94db04d0111efb0fec814e72da95800cb1c7b183e22b2d297399e8522c  ../net_plumber/python/libnetplumber.cpython-312-x86_64-linux-gnu.so
+  99be35b1827f9000410f392a673b631478e42e16deb7f9008f1e77e270823391  ../veriflow_fr/python/libveriflow_fr.cpython-312-x86_64-linux-gnu.so
+
+## engine source commits
+  apkeep                   88d6b227  2026-10-16
+  ndd                      88d6b227  2026-10-16
+  net_plumber              240aa881  2026-10-09
+  veriflow_fr              9f0a2709  2026-10-16
+  ad6                      88d6b227  2026-10-16
+  fave/veriflow            6a0edb88  2026-10-19
+  fave/apkeep              56130a2a  2026-11-27
+  fave/netplumber          6cbfa9b8  2026-10-15
+  fave/aggregator          6a0edb88  2026-10-19
+
+## toolchain
+  build JDK   openjdk version "11.0.32.1" 2026-08-18
+  default JVM openjdk version "21.0.12.1" 2026-08-18
+  maven       Apache Maven 3.8.7
+  gcc         gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  python      3.12.3 (/home/ubuntu/fave-project/fave/../.venv/bin/python3)

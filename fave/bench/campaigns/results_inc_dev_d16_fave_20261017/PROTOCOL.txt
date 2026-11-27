@@ -1,7 +1,9 @@
-PROTOCOL (DRAFT) -- the D16 indicative run, CONVERGED: from-zero and incremental
-To be declared (renamed PROTOCOL.txt and committed) BEFORE any cell runs, and
-not edited afterwards. OPEN: the owner's review of the predictions, the code
-commit (Q1-Q3 answered).
+PROTOCOL -- the D16 indicative run, CONVERGED: from-zero and incremental
+DECLARED 2026-11-27 (owner), BEFORE any cell runs; not edited afterwards.
+Code: 56130a2a (the APKeep fan-out; the integration tier passed on it); the
+commits after it change this protocol only. MACHINE.txt, ARTIFACTS.txt and
+INPUTS.txt written by prepare.sh at 70b479a4, git clean. Predictions reviewed
+by the owner (Q1-Q3 answered, P8 added, Z3 noted, Z5d and C1 bases).
 
 INCREMENTAL_PLAN.md D13 (the grid), D14 (every measurement through FaVe),
 D15 (the cut), D16 (12 h cap, 4 jobs, wl_tum with its checks), D17 (one
