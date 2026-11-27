@@ -29,6 +29,8 @@ agree on every check's initial verdict. A disagreement is a defect and voids
 the stream's selective numbers until explained (O5); this exits 1 on one.
 
 Cells stopped by a limit are compared over their common prefix, which is said.
+S4 cells stamp no stream hash (their stream is written as it runs); theirs is
+compared record by record over that prefix.
 
 Usage (from fave/):
 
@@ -54,7 +56,16 @@ def compare(cells):
     heads = [c['head'] for c in cells]
     if any(h is None for h in heads):
         return {'comparable': False, 'why': 'a cell has no head.json'}
-    for field in ('stream_sha256', 'checks_sha256', 'batch'):
+    fields = ('stream_sha256', 'checks_sha256', 'batch')
+    if not all(h.get('stream_sha256') for h in heads):
+        # S4 cells write their stream while they run and stamp no hash: their
+        # records are compared over the prefix every cell recorded instead
+        fields = fields[1:]
+        shared = min(len(c['stream']) for c in cells)
+        if any(c['stream'][:shared] != cells[0]['stream'][:shared] for c in cells[1:]):
+            return {'comparable': False,
+                    'why': 'cells differ in their stream records (first %d)' % shared}
+    for field in fields:
         values = {h[field] for h in heads}
         if len(values) != 1:
             return {'comparable': False,

@@ -31,7 +31,9 @@ from-zero cost per phase (`cell_table.py`'s converged mode); the bridge
 the spread of `t_total` quantiles over the repetitions (never pooled), the
 first 100 updates apart, selectivity and precision, the break-even share
 against the SAME campaign's from-zero median, the footprint pass, and the
-prefix of a stopped stream; the contention factor per engine. Run from fave/.
+prefix of a stopped stream; the engines' agreement per update (O3.2: each
+batch's changed verdicts equal across the engines that ran the same stream,
+`incremental_compare.py`); the contention factor per engine. Run from fave/.
 """
 
 import argparse
@@ -45,6 +47,7 @@ from typing import Any, Dict, List, Optional, Tuple
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 
+from bench import incremental_compare  # noqa: E402
 from bench import incremental_report as report  # noqa: E402
 from bench.campaigns import cell_table  # noqa: E402
 
@@ -70,28 +73,38 @@ def from_zero_medians(cells: Dict[Tuple[str, str], List[Dict[str, Any]]]) -> Dic
     return out
 
 
-def stream_rows(base: str, zero: Dict[Tuple[str, str], float]) -> List[str]:
-    """ One row per configuration: the repetitions' spread, never a mean. """
-    groups: Dict[Tuple[Any, ...], List[Dict[str, Any]]] = {}
-    footprint: Dict[Tuple[Any, ...], List[float]] = {}
+def _stream_cells(base: str):
+    """ (repetition, directory, head) of every stream cell that has updates;
+    heads only, so a campaign's records are never all in memory at once. """
     root = os.path.join(base, 'cells')
     for name in sorted(os.listdir(root)):
+        if not os.path.isdir(os.path.join(root, name)):     # the queue's <cell>.log
+            continue
         for rep in sorted(os.listdir(os.path.join(root, name))):
             rep_dir = os.path.join(root, name, rep)
             if not rep.startswith('rep') or not os.path.isdir(rep_dir):
                 continue
-            cell = report.load_cell(rep_dir)
-            head = cell['head']
+            head = report._json(os.path.join(rep_dir, 'head.json'))   # pylint: disable=protected-access
             if head is None or head.get('stream') == 'z' or not head.get('updates'):
                 continue
-            key = (cell_table.workload_name(head['workload']),
-                   cell_table.CONVERGED_ENGINE.get(head['engine'], head['engine']),
-                   head['stream'], head['batch'], ','.join(head.get('footprint') or []) or '-',
-                   head.get('seed'))
-            s = report.summarize(cell, break_even_s=zero.get(key[:2]))
-            groups.setdefault(key, []).append(s)
-            if 't_footprint_s' in head.get('phases', {}):
-                footprint.setdefault(key, []).append(head['phases']['t_footprint_s'])
+            yield rep, rep_dir, head
+
+
+def stream_rows(base: str, zero: Dict[Tuple[str, str], float]) -> List[str]:
+    """ One row per configuration: the repetitions' spread, never a mean. """
+    groups: Dict[Tuple[Any, ...], List[Dict[str, Any]]] = {}
+    footprint: Dict[Tuple[Any, ...], List[float]] = {}
+    for _rep, rep_dir, _head in _stream_cells(base):
+        cell = report.load_cell(rep_dir)
+        head = cell['head']
+        key = (cell_table.workload_name(head['workload']),
+               cell_table.CONVERGED_ENGINE.get(head['engine'], head['engine']),
+               head['stream'], head['batch'], ','.join(head.get('footprint') or []) or '-',
+               head.get('seed'))
+        s = report.summarize(cell, break_even_s=zero.get(key[:2]))
+        groups.setdefault(key, []).append(s)
+        if 't_footprint_s' in head.get('phases', {}):
+            footprint.setdefault(key, []).append(head['phases']['t_footprint_s'])
     rows = ['| workload | engine | stream | batch | footprint | seed | reps | completed | '
             't_total median ms [min-max over reps] | first 100: median ms | selectivity | '
             'precision | break-even share | footprint pass s |',
@@ -116,6 +129,76 @@ def stream_rows(base: str, zero: Dict[Tuple[str, str], float]) -> List[str]:
             span(med, '%.3g'), span(first, '%.3g'), span(sel, '%.3g'), span(prec, '%.3g'),
             span(share, '%.3g'), span(footprint.get(key, []), '%.3g')))
     return rows
+
+
+#: engines whose footprint is selectable; an empty footprint is their coarse
+#: one, whereas NetPlumber always runs its only footprint with an empty stamp
+FOOTPRINTED = ('veriflow', 'apkeep', 'ndd-apkeep')
+
+
+def footprint_variant(head: Dict[str, Any]) -> str:
+    """ 'default', 'coarse' or the modes of an ablation, comparable across
+    engines (NetPlumber's only footprint counts as the default). """
+    modes = head.get('footprint') or []
+    if head['engine'] not in FOOTPRINTED:
+        return 'default'
+    if not modes:
+        return 'coarse'
+    return 'default' if set(modes) == {'witness', 'dead-ends'} else ','.join(modes)
+
+
+def agreement_rows(base: str) -> List[str]:
+    """ The engines' agreement per update (O3.2): the cells that ran the same
+    stream -- workload, stream, batch, seed, footprint variant, oracle or
+    not, repetition -- on
+    different engines, each batch's changed verdicts compared over their
+    common prefix and up to the first batch they refused differently. A
+    disagreement is a defect and is shown, never resolved. """
+    groups: Dict[Tuple[Any, ...], List[Tuple[str, Dict[str, Any]]]] = {}
+    for rep, rep_dir, head in _stream_cells(base):
+        key = (cell_table.workload_name(head['workload']), head['stream'], head['batch'],
+               head.get('seed'), footprint_variant(head),
+               'oracle' if head.get('oracle') else '-', rep)
+        groups.setdefault(key, []).append((rep_dir, head))
+    label = lambda e: cell_table.ENGINE_LABEL.get(  # noqa: E731
+        cell_table.CONVERGED_ENGINE.get(e, e), e)
+    rows, tally = [], {'agree': 0, 'DISAGREE': 0, 'not comparable': 0}
+    for key in sorted(groups, key=str):
+        members = groups[key]
+        if len(members) < 2:
+            continue
+        engines = [head['engine'] for _d, head in members]
+        if len(set(engines)) != len(engines):
+            result = {'comparable': False, 'why': 'an engine ran this stream twice'}
+        else:
+            result = incremental_compare.compare(
+                [report.load_cell(d) for d, _head in members])
+        if not result['comparable']:
+            verdict, detail = 'not comparable', result['why']
+        else:
+            verdict = 'agree' if result['agree'] else 'DISAGREE'
+            notes = []
+            if result['initial_verdicts_differ_count']:
+                notes.append('%d initial verdicts differ' % result['initial_verdicts_differ_count'])
+            if result['disagreeing_batches']:
+                first = result['disagreements'][0]
+                notes.append('%d batches disagree, first at batch %d (pos %s)' % (
+                    result['disagreeing_batches'], first['b'], first['pos']))
+            if result['refusals_diverge_at_batch'] is not None:
+                notes.append('refusals diverge at batch %d' % result['refusals_diverge_at_batch'])
+            detail = '; '.join(notes) or '–'
+        tally[verdict] += 1
+        compared = ('%d of %s' % (result['batches_compared'],
+                                  '/'.join(map(str, result['batches_per_cell'])))
+                    if result['comparable'] else '—')
+        rows.append('| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |' % (
+            key[0], key[1], key[2], key[3], key[4], key[5], key[6],
+            ', '.join(sorted(label(e) for e in engines)), compared, verdict, detail))
+    return ['%d streams compared: %d agree, %d disagree, %d not comparable.' % (
+                sum(tally.values()), tally['agree'], tally['DISAGREE'], tally['not comparable']),
+            '',
+            '| workload | stream | batch | seed | footprint | oracle | rep | engines | '
+            'batches compared | verdict | detail |', '|' + '---|' * 11] + rows
 
 
 def bridge_rows(bridge_dir: str, zero: Dict[Tuple[str, str], float]) -> List[str]:
@@ -204,6 +287,12 @@ def results(base: str, bridge: Optional[str] = None, contention: Optional[str] =
                      '(section 4) measures both on the same inputs.\n\n'
                      + '\n'.join(v5_rows(v5, zero)) + '\n')
     parts.append('## 5. The streams\n\n' + '\n'.join(stream_rows(base, zero)) + '\n')
+    parts.append('## 5b. The engines\' agreement per update\n\n'
+                 'Per stream run on several engines, each batch\'s changed verdicts '
+                 '(distinct checks with their new verdicts) compared across the engines '
+                 'over the prefix all of them completed (`incremental_compare.py`). '
+                 'A disagreement is a defect.\n\n'
+                 + '\n'.join(agreement_rows(base)) + '\n')
     if contention:
         parts.append('## 6. Contention: parallel over serial, per engine\n\n'
                      + '\n'.join(contention_rows(zero, contention)) + '\n')

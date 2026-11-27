@@ -109,5 +109,80 @@ class TestConvergedTable(unittest.TestCase):
             self.assertIn(title, text)
         self.assertIn('1/2 (n=1)', text)
 
+
+class TestAgreementPerUpdate(unittest.TestCase):
+    """ campaign_results' section 5b: each batch's changed verdicts equal
+    across the engines that ran the same stream (O3.2), S4's streams compared
+    by their records, a disagreement shown. """
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix='agree_')
+        self.addCleanup(shutil.rmtree, self.dir, True)
+
+    def _stream_cell(self, name, engine, changed, stream='s2', seed=1, sha='s', records=None):
+        d = os.path.join(self.dir, 'cells', name, 'rep01')
+        os.makedirs(d)
+        head = dict(_head('bench/wl_up', engine, {'a': True, 'b': False}),
+                    stream=stream, batch=1, seed=seed, oracle=None,
+                    footprint=[] if engine == 'netplumber' else ['witness', 'dead-ends'],
+                    updates=len(changed), checks_sha256='c')
+        if sha is not None:
+            head['stream_sha256'] = sha
+        with open(os.path.join(d, 'head.json'), 'w') as out:
+            json.dump(head, out)
+        with open(os.path.join(d, 'cell.json'), 'w') as out:
+            json.dump({'outcome': 'measured'}, out)
+        with open(os.path.join(d, 'updates.jsonl'), 'w') as out:
+            for b, ch in enumerate(changed):
+                out.write(json.dumps({'b': b, 'pos': b, 'changed': ch}) + '\n')
+        with open(os.path.join(d, 'stream.jsonl'), 'w') as out:
+            for pos, rec in enumerate(records or [{'op': 'del'}] * len(changed)):
+                out.write(json.dumps(dict(rec, pos=pos)) + '\n')
+
+    def _rows(self):
+        from bench.campaigns import campaign_results
+        return '\n'.join(campaign_results.agreement_rows(self.dir))
+
+    def test_agreement_and_a_disagreement(self):
+        flip = [['a', True, False]]
+        self._stream_cell('A_wl_up_netplumber_s2', 'netplumber', [[], flip, []])
+        self._stream_cell('A_wl_up_veriflow_s2', 'veriflow', [[], flip, []])
+        self._stream_cell('A_wl_up_netplumber_s2_seed2', 'netplumber', [[], [], []], seed=2)
+        rows = self._rows()
+        self.assertIn('1 streams compared: 1 agree', rows)
+        self.assertIn('| NetPlumber, VeriFlow-FR | 3 of 3/3 | agree |', rows)
+        self._stream_cell('A_wl_up_apkeep_s2', 'apkeep', [[], [], []])
+        rows = self._rows()
+        self.assertIn('DISAGREE | 1 batches disagree, first at batch 1 (pos 1)', rows)
+
+    def test_a_coarse_cell_is_compared_with_its_own_variant(self):
+        self._stream_cell('A_wl_up_netplumber_s2', 'netplumber', [[], []])
+        self._stream_cell('A_wl_up_veriflow_s2', 'veriflow', [[], []])
+        self._stream_cell('D_wl_up_veriflow_s2_coarse', 'veriflow', [[], []])
+        self._stream_cell('D_wl_up_apkeep_s2_coarse', 'apkeep', [[], []])
+        for name in ('D_wl_up_veriflow_s2_coarse', 'D_wl_up_apkeep_s2_coarse'):
+            path = os.path.join(self.dir, 'cells', name, 'rep01', 'head.json')
+            with open(path) as handle:
+                head = json.load(handle)
+            head['footprint'] = []
+            with open(path, 'w') as out:
+                json.dump(head, out)
+        rows = self._rows()
+        self.assertIn('2 streams compared: 2 agree', rows)
+        self.assertIn('| default | - | rep01 | NetPlumber, VeriFlow-FR |', rows)
+        self.assertIn('| coarse | - | rep01 | BDD-APKeep, VeriFlow-FR |', rows)
+
+    def test_s4_streams_by_their_records_over_the_common_prefix(self):
+        edits = [{'op': 'insert', 'line': 3}, {'op': 'delete', 'line': 7}, {'op': 'insert', 'line': 1}]
+        self._stream_cell('C_wl_up_netplumber_s4', 'netplumber', [[], [], []],
+                          stream='s4', sha=None, records=edits)
+        self._stream_cell('C_wl_up_apkeep_s4', 'apkeep', [[], []],
+                          stream='s4', sha=None, records=edits[:2])
+        self.assertIn('| 2 of 2/3 | agree |', self._rows())
+        self._stream_cell('C_wl_up_veriflow_s4', 'veriflow', [[], []], stream='s4', sha=None,
+                          records=[edits[0], {'op': 'modify', 'line': 7}])
+        self.assertIn('not comparable | cells differ in their stream records (first 2)',
+                      self._rows())
+
 if __name__ == '__main__':
     unittest.main()

@@ -468,6 +468,20 @@ TNSM'21 measures only build-from-zero plus one verification.
      campaign overview's appendix. The contention sample takes ad6's second
      sample on wl_stanford instead of wl_up.
 
+- **Open finding (2026-11-27): NDD-APKeep disagrees on wl_stanford's link
+  updates.** The per-update agreement (O3.2), now generated into the
+  campaign's results (`campaign_results.py` section 5b), finds on the
+  calibration's wl_stanford S3: when a zone router's uplink to `bbra_rtr`
+  goes down (or up), NDD-APKeep changes 9-10 of that router's checks while
+  NetPlumber and VeriFlow-FR change none (20 of 50 batches; coarse cells
+  likewise). Each zone router has a second uplink to `bbrb_rtr`, so no
+  change is the expected answer. Reproduced on 45a6ab79 (first 12 updates:
+  4 batches disagree). Every other stream of the calibration agrees (42 of
+  44). The per-engine oracle cannot see it: NDD-APKeep's from-zero rebuild
+  uses the same translation. BDD-APKeep has no wl_stanford cells. Not yet
+  investigated; a candidate is the staged routers' collapsed out stage
+  (`_collapse_out_stage`) under `set_link`.
+
 ## 5. What is measured, per update
 
 For an update `u` applied to a built model with a cached verdict per check:
