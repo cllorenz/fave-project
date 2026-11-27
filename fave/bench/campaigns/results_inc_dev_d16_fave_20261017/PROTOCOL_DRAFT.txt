@@ -155,7 +155,7 @@ PREDICTIONS  (each with its basis; scored in FINDINGS against the records,
       No prediction for the other 5 cells projected between 0.8x and 1.5x:
       the calibration's re-send times include the leak, so their
       projections are high by an unknown share.
-  P7  Of the 13 stream cells without a projection: C_wl_tum_apkeep_s4 ends
+  P7  Of the 12 stream cells without a projection: C_wl_tum_apkeep_s4 ends
       before the cap (1.7 s per edit and a 178 s build in the refusal check,
       i.e., ~0.5 h for 1,000 edits), and E_wl_tum_veriflow_s4_oracle reaches
       it (four from-zero builds at ~4.1 h each, 14,727 s in the
@@ -163,6 +163,16 @@ PREDICTIONS  (each with its basis; scored in FINDINGS against the records,
       E_wl_tum_ndd-apkeep_s4_oracle end before it (the probe under P2: 0.66
       and 0.32 h for 260 edits with two from-zero checkpoints, i.e., ~2.5
       and ~1.2 h for 1,000 edits with four). No prediction for the other 8.
+  Agreement per update (O3.2)
+  P8  Every stream run on several engines agrees on each update's changed
+      verdicts (distinct checks with their new verdicts), over the updates
+      all of them completed: section 5b of the generated results
+      (campaign_results.py, incremental_compare.py) reports no DISAGREE.
+      Basis: the calibration, 42 of 44 streams; the two exceptions, wl_stanford
+      S3 on NDD-APKeep (default and coarse), were the APKeep adapter keeping a
+      rule's first Forward action only, fixed by the fan-out (2026-11-27);
+      after it, NetPlumber and NDD-APKeep agree on wl_stanford S3's first 100
+      updates and VeriFlow-FR on its first 40.
   From zero
   Z1  Every from-zero sample of a workload x engine gives the same verdicts.
   Z2  Every engine that answers a workload agrees with the others on every
@@ -177,6 +187,11 @@ PREDICTIONS  (each with its basis; scored in FINDINGS against the records,
       ingress classes (the calibration's translation, restored on
       2026-10-20) and the Python levers (load-end RSS -22 %, build +3 % on
       wl_berkeley k = 30).
+      Note: since the calibration, the APKeep adapter forwards a rule out of
+      several ports through one fan-out port (2026-11-27). Only wl_stanford
+      has such rules (552), which add 88 ports with their links to the APKeep
+      engines' model there; its NDD-APKeep pair is kept in Z3, its build not
+      re-timed before declaration.
   Z4  ad6 under flow answers wl_cloud, wl_airtel1, wl_airtel2, wl_stanford
       and wl_i2 within the cap, and reaches the cap on wl_up. No prediction
       for wl_tum.

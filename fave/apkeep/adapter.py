@@ -1029,6 +1029,11 @@ class APKeepAdapter(AbstractVerificationEngine):
         self._acl_in: Dict[str, List[Tuple[int, bool, Optional[str], Optional[str]]]] = {}
         self._acl_out: Dict[str, List[Tuple[int, bool, Optional[str], Optional[str]]]] = {}
         self._vlan_to_eport: Dict[str, str] = {}  # egress VLAN -> router port
+        #: egress VLANs a rule sends out of SEVERAL ports (`_splice_acls`
+        #: cannot wire those and refuses them where it would need to)
+        self._vlan_multi_eport: Set[str] = set()
+        #: (device, fan-out port) -> the ports it stands for (`_egress`)
+        self._fan: Dict[Tuple[str, str], Tuple[str, ...]] = {}
         self._iport_vlan: Dict[str, str] = {}     # ingress port -> VLAN (pre_routing)
         self._gen_src: Dict[str, str] = {}        # source node -> src CIDR
         # source node -> every header field its generator INJECTS. A generator
@@ -1113,10 +1118,66 @@ class APKeepAdapter(AbstractVerificationEngine):
                         if phys.endswith('_egress'):
                             phys = phys[:-len('_egress')]
                         return [_split_port(phys)[1]]
+        # A rule may forward out of several ports, in one Forward action or in
+        # several (wl_stanford's mid stages: 552 routes to both backbone
+        # routers). FaVe means ALL of them, as NetPlumber and VeriFlow-FR do;
+        # taking the first action alone made APKeep single-path there, which
+        # agreed from zero and disagreed once a link on the kept path went
+        # down (INCREMENTAL_PLAN.md, open finding of 2026-11-27).
+        ports: List[str] = []
         for action in rule.actions:
             if isinstance(action, Forward):
-                return [_split_port(p)[1] for p in action.ports]
-        return []
+                for p in action.ports:
+                    port = _split_port(p)[1]
+                    if port not in ports:
+                        ports.append(port)
+        return ports
+
+    def _egress(self, device: str, ports: List[str]) -> str:
+        """ The one APKeep port a rule forwarding out of `ports` leaves by.
+
+        APKeep's elements send a packet out of exactly one port: equal-priority
+        rules to several ports end with the last one only. Several ports
+        therefore become one FAN-OUT port of the device, `f<p1>x<p2>...`,
+        which `_fan_edges` links to every neighbour of every member port.
+        APKeep's topology maps a port to a SET of neighbours and its
+        reachability follows each (`ReachabilityChecker`), so this needs no
+        change to the authors' code. A link of a member port that goes down
+        removes only that member's copy. """
+        if len(ports) == 1:
+            return ports[0]
+        members = tuple(sorted(ports))
+        fan = 'f' + 'x'.join(members)
+        self._fan[(device, fan)] = members
+        return fan
+
+    def _single_egress(self, rule: Any, where: str) -> List[str]:
+        """ `_out_ports` for a path that cannot fan out: a rule forwarding out
+        of several ports is refused there, never cut to one. """
+        ports = self._out_ports(rule)
+        if len(ports) > 1:
+            raise UntranslatedSemantics(
+                "%s: a rule forwarding out of several ports (%s), which %s "
+                "cannot fan out; taking one port would drop the others' paths"
+                % (where, ', '.join(ports), where))
+        return ports
+
+    def _fan_edges(self, edges: List[str]) -> List[str]:
+        """ Every fan-out port linked to every neighbour of its member ports
+        (`_egress`). Built from the edges present, so a member's link taken
+        down takes its copy with it. """
+        if not self._fan:
+            return edges
+        peers: Dict[Tuple[str, str], List[Tuple[str, str]]] = {}
+        for edge in edges:
+            s_dev, s_port, d_dev, d_port = edge.split()
+            peers.setdefault((s_dev, s_port), []).append((d_dev, d_port))
+        fanned = list(edges)
+        for (device, fan), members in sorted(self._fan.items()):
+            for port in members:
+                for d_dev, d_port in peers.get((device, port), []):
+                    fanned.append("%s %s %s %s" % (device, fan, d_dev, d_port))
+        return fanned
 
     @staticmethod
     def _rule_ingress(rule: Any) -> Optional[FrozenSet[str]]:
@@ -1180,12 +1241,12 @@ class APKeepAdapter(AbstractVerificationEngine):
         # 32/64-bit prefix based). Buffer it as a dst-LPM FIB (realised as a
         # FilterElement at build -- _build, see _router_fib) and mark the device.
         # Ordinary IPv4 routers keep the ForwardElement fast path below.
+        egress = self._egress(device, out_ports)
         if dst6 is not None:
             tail = str(dst6).partition('/')[2]
             plen6 = int(tail) if tail else 128
-            for port in out_ports:
-                self._router_fib.setdefault(device, []).append(
-                    (dst6, port, plen6, self._rule_ingress(rule)))
+            self._router_fib.setdefault(device, []).append(
+                (dst6, egress, plen6, self._rule_ingress(rule)))
             self._ipv6_fib_devices.add(device)
             return
         # A forwarding rule with no dst match is the default route (FIB idx
@@ -1195,18 +1256,16 @@ class APKeepAdapter(AbstractVerificationEngine):
         # specific routes went to _router_fib above) still gets its default; it is
         # ignored for ordinary IPv4 routers (which use the ForwardElement below).
         if dst is None:
-            for port in out_ports:
-                self._router_fib.setdefault(device, []).append(
-                    (None, port, 0, self._rule_ingress(rule)))
+            self._router_fib.setdefault(device, []).append(
+                (None, egress, 0, self._rule_ingress(rule)))
         prefix, plen = (0, 0) if dst is None else _cidr_to_apkeep(str(dst))
         # APKeep's ForwardElement is higher-priority-wins, so the priority must
         # encode longest-prefix-match: a longer prefix must outrank a shorter
         # one regardless of rule arrival order. Use the prefix length directly
         # -- otherwise a later-added default route (/0) can shadow a specific
         # route and the device forwards everything to its default port.
-        for port in out_ports:
-            self._emit_fwd(
-                "+ fwd %s %d %d %s %d" % (device, prefix, plen, port, plen), rule)
+        self._emit_fwd(
+            "+ fwd %s %d %d %s %d" % (device, prefix, plen, egress, plen), rule)
 
     # --- AbstractVerificationEngine: model construction (buffered) -----------
 
@@ -1423,7 +1482,7 @@ class APKeepAdapter(AbstractVerificationEngine):
             # Any other field still falls through unread: wl_up's
             # `packet.ipv6.icmpv6.type` and `module.limit` do (found 2026-10-14
             # with svlan/dvlan, which did too until then; TODO.md item 54).
-        out_ports = self._out_ports(rule)
+        out_ports = self._single_egress(rule, "a packet_filter chain")
         out_port = out_ports[0] if out_ports else _FILTER_DROP
         # svlan, dvlan APPENDED (t[10], t[11]) so every earlier index holds
         self._pf_rules.setdefault(device, {}).setdefault(chain, []).append(
@@ -1979,7 +2038,7 @@ class APKeepAdapter(AbstractVerificationEngine):
         for field in (rule.match or []):
             if field.name == _DST:
                 dst = str(field.value)
-        self._mid_rw.setdefault(node, []).append((dst, ports[0], vlan_n))
+        self._mid_rw.setdefault(node, []).append((dst, self._egress(node, ports), vlan_n))
 
     def _capture_out_rewrite(self, node: str, rule: Any) -> None:
         """ wl_i2 faithful: an out-stage rule matches a dst-IP prefix, forwards to
@@ -2002,7 +2061,7 @@ class APKeepAdapter(AbstractVerificationEngine):
         for field in (rule.match or []):
             if field.name in (_DST, _DST6):
                 dst = str(field.value)
-        self._out_rw.setdefault(node, []).append((dst, ports[0], vlan_m))
+        self._out_rw.setdefault(node, []).append((dst, self._egress(node, ports), vlan_m))
 
     def _count_vlan_facts(self, node: str, rule: Any) -> None:
         """ Tally what the faithful VLAN path WOULD model, in either mode.
@@ -2111,7 +2170,9 @@ class APKeepAdapter(AbstractVerificationEngine):
         if vlan is None:
             return
         ports = self._out_ports(rule)
-        if ports:
+        if len(ports) > 1:
+            self._vlan_multi_eport.add(vlan)
+        elif ports:
             self._vlan_to_eport[vlan] = ports[0]
 
     @staticmethod
@@ -2282,7 +2343,7 @@ class APKeepAdapter(AbstractVerificationEngine):
         # permutation to collapse. wl_i2 is in/out only -- its out. stage is a real
         # FIB, so it must NOT be collapsed. Decide here, now all devices are known.
         self._stanford = any(d.split('.', 1)[0] == 'mid' for d in self._fwd_devices)
-        edges = list(self._edges)
+        edges = self._fan_edges(list(self._edges))
         fwd_rules = list(self._fwd_rules)
         device_acls = None
         device_nats = None
@@ -2400,6 +2461,11 @@ class APKeepAdapter(AbstractVerificationEngine):
         router_fib_rules: List[str] = []
         for dev in ipv6_routers:
             for dst, egress, plen, _ingress in self._router_fib.get(dev, []):
+                if (dev, egress) in self._fan:
+                    raise UntranslatedSemantics(
+                        "%s: an IPv6 route forwarding out of several ports (%s), "
+                        "which a FilterElement FIB cannot fan out"
+                        % (dev, ', '.join(self._fan[(dev, egress)])))
                 # `_ingress` is not read here: after `_demux_ingress` every
                 # element is ingress-uniform, so the entry holds wherever its
                 # element is entered. A device that could NOT be split never
@@ -2632,6 +2698,13 @@ class APKeepAdapter(AbstractVerificationEngine):
                         % (device, row['idx'], sorted(rewritten),
                            sorted(_NAT_IP_FIELDS)))
                 ports = row['ports'] or [_FILTER_DROP]
+                if len(ports) > 1:
+                    # equal-priority filter rules to several ports would end
+                    # with one of them (`_egress`); refused, never cut
+                    raise UntranslatedSemantics(
+                        "%s rule %s forwards out of several ports (%s), which a "
+                        "first-match FilterElement cannot fan out"
+                        % (device, row['idx'], ', '.join(ports)))
                 for port in ports:
                     rule_str = _filter_rule_string(
                         device, port,
@@ -3000,13 +3073,15 @@ class APKeepAdapter(AbstractVerificationEngine):
         effective egress VLAN is 0 iff the out-stage resets (in_port, N) to 0
         (probes require vlan=0), else N (the transit VLAN that propagates on).
         Returns (collapsed_edges, device_nats, nat_rules). """
-        mid_to_out: Dict[Tuple[str, str], Tuple[str, str]] = {}
+        # an out arrival port is fed by its mid port and by every fan-out port
+        # that has it as a member (`_egress`)
+        mid_to_out: Dict[Tuple[str, str], List[Tuple[str, str]]] = {}
         out_ext: Dict[Tuple[str, str], List[Tuple[str, str]]] = {}
         kept: List[str] = []
         for edge in edges:
             s_dev, s_port, d_dev, d_port = edge.split()
             if d_dev.split('.', 1)[0] == 'out':          # mid.X -> out.X (internal)
-                mid_to_out[(d_dev, d_port)] = (s_dev, s_port)
+                mid_to_out.setdefault((d_dev, d_port), []).append((s_dev, s_port))
             elif s_dev.split('.', 1)[0] == 'out':        # out.X -> in.Y / probe
                 out_ext.setdefault((s_dev, s_port), []).append((d_dev, d_port))
             else:
@@ -3048,24 +3123,25 @@ class APKeepAdapter(AbstractVerificationEngine):
         out_nat_rules: List[str] = []
         for seq, (out_dev, perm) in enumerate(sorted(self._out_perm.items())):
             for in_port in sorted(perm):
-                mid = mid_to_out.get((out_dev, in_port))
-                if mid is None:
+                mids = mid_to_out.get((out_dev, in_port))
+                if not mids:
                     continue
-                m_dev, m_port = mid
                 rows = rows_by_port.get((out_dev, in_port), [])
                 if not rows:
                     # No rule names this arrival port, yet the permutation does.
                     # Keep the old static resolution rather than emit an element
                     # with no rules, whose implicit default-drop would delete a
                     # path the stage does have.
-                    for out_port in sorted(perm[in_port]):
-                        for d_dev, d_port in out_ext.get((out_dev, out_port), []):
-                            kept.append("%s %s %s %s"
-                                        % (m_dev, m_port, d_dev, d_port))
+                    for m_dev, m_port in mids:
+                        for out_port in sorted(perm[in_port]):
+                            for d_dev, d_port in out_ext.get((out_dev, out_port), []):
+                                kept.append("%s %s %s %s"
+                                            % (m_dev, m_port, d_dev, d_port))
                     continue
                 elem = "oacl_%d_%s" % (seq, in_port)
                 out_elems.append(elem)
-                kept.append("%s %s %s in" % (m_dev, m_port, elem))
+                for m_dev, m_port in mids:
+                    kept.append("%s %s %s in" % (m_dev, m_port, elem))
                 egress: Set[str] = set()
                 # (egress, rewrite) -> the dedicated port that rewrite leaves by.
                 rw_port: Dict[Tuple[str, Any], str] = {}
@@ -3114,6 +3190,11 @@ class APKeepAdapter(AbstractVerificationEngine):
                             "leave the header unchanged and the answer wrong in "
                             "whichever direction the rewrite mattered."
                             % (out_dev, row['idx'], sorted(unsupported_rw)))
+                    if len(row['ports']) > 1:
+                        raise UntranslatedSemantics(
+                            "%s rule %s forwards out of several ports (%s), "
+                            "which the out stage's FilterElement cannot fan out"
+                            % (out_dev, row['idx'], ', '.join(row['ports'])))
                     for port in (row['ports'] or [_FILTER_DROP]):
                         out_tok = port
                         if row['rw'] and port != _FILTER_DROP:
@@ -3395,6 +3476,11 @@ class APKeepAdapter(AbstractVerificationEngine):
                 if port is not None:
                     in_port_vlan[port] = vlan
         if 'out' in self._acl_tables:
+            if self._vlan_multi_eport:
+                raise UntranslatedSemantics(
+                    "acl_out: VLAN(s) %s leave by several ports, which the "
+                    "per-port ACL wiring cannot fan out"
+                    % sorted(self._vlan_multi_eport))
             out_port_vlan.update(
                 {port: vlan for vlan, port in self._vlan_to_eport.items()})
 

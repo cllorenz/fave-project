@@ -37,6 +37,7 @@ from types import SimpleNamespace
 from rule.rule_model import Rule, Match, RuleField, Forward, Rewrite
 from apkeep.adapter import (APKeepAdapter, UntranslatedSemantics, available,
                             _lpm_destinations, _restrict_dst)
+from devices.abstract_device import LPM
 from test.backend_gate import require_or_skip
 
 _DST = 'packet.ipv4.destination'
@@ -123,6 +124,74 @@ class TestAPKeepAdapter(unittest.TestCase):
         self.adapter.check_compliance({"probe.C": [("source.A", False, None)]})
         self.assertEqual(self.adapter.get_compliance_results(),
                          [("source.A", "probe.C", True, "")])
+
+
+@require_or_skip(available(), "JPype or the APKeep jar is unavailable")
+class TestFanOut(unittest.TestCase):
+    """ A rule forwarding out of several ports reaches ALL of them, as FaVe,
+    NetPlumber and VeriFlow-FR mean it: switch sw's only rule sends 10/8 out
+    of sw.2 (-> probe.B) and sw.3 (-> probe.C), in two Forward actions as
+    wl_stanford's mid stages state it. APKeep sends a packet out of one port,
+    so the adapter forwards to one fan-out port linked to both. Taking one
+    link down leaves the other path (the open finding of 2026-11-27). """
+
+    def _adapter(self, engine):
+        # a declared longest-prefix table, as a forwarding table is: an
+        # undeclared one is first-match and refuses several ports (below)
+        switch = SimpleNamespace(node='sw', tables={'sw.1': [
+            Rule('sw', 'sw.1', 0, ['sw.1'],
+                 Match([RuleField(_DST, '10.0.0.0/8')]),
+                 [Forward(['sw.2']), Forward(['sw.3'])])
+        ]}, semantics_of=lambda table: LPM)
+        adapter = APKeepAdapter(_logger(), faithful_vlan=False, engine=engine)
+        adapter.add_tables(switch)
+        adapter.add_rules(switch)
+        for sport, dport in [("source.A.1", "sw.1"), ("sw.2", "probe.B.1"),
+                             ("sw.3", "probe.C.1")]:
+            adapter.add_link(sport, dport)
+        adapter.add_generator(SimpleNamespace(node='source.A'))
+        adapter.add_probe(SimpleNamespace(node='probe.B'))
+        adapter.add_probe(SimpleNamespace(node='probe.C'))
+        return adapter
+
+    @staticmethod
+    def _violations(adapter):
+        adapter.clear_results()
+        adapter.check_compliance({"probe.B": [("source.A", False, None)],
+                                  "probe.C": [("source.A", False, None)]})
+        return sorted(probe for _s, probe, _neg, _w in adapter.get_compliance_results())
+
+    def test_one_rule_to_a_fan_out_port_linked_to_both(self):
+        adapter = self._adapter('bdd')
+        self.assertEqual(adapter._fwd_rules, ["+ fwd sw 167772160 8 f2x3 8"])
+        edges = adapter._translate()['edges']
+        self.assertIn("sw f2x3 probe.B 1", edges)
+        self.assertIn("sw f2x3 probe.C 1", edges)
+
+    def test_both_probes_reached_and_one_link_down_leaves_the_other(self):
+        for engine in ('bdd', 'ndd-apkeep'):
+            with self.subTest(engine=engine):
+                adapter = self._adapter(engine)
+                self.assertEqual(self._violations(adapter), [])
+                adapter.set_link("sw.2", "probe.B.1", False)
+                self.assertEqual(self._violations(adapter), ['probe.B'])
+                adapter.set_link("sw.2", "probe.B.1", True)
+                adapter.set_link("sw.3", "probe.C.1", False)
+                self.assertEqual(self._violations(adapter), ['probe.C'])
+                adapter.release()
+
+    def test_a_first_match_table_refuses_several_ports(self):
+        acl = SimpleNamespace(node='sw', tables={'sw.1': [
+            Rule('sw', 'sw.1', 0, ['sw.1'],
+                 Match([RuleField(_DST, '10.0.0.0/8'),
+                        RuleField('packet.ipv6.proto', '6')]),
+                 [Forward(['sw.2']), Forward(['sw.3'])])
+        ]})
+        adapter = APKeepAdapter(_logger(), faithful_vlan=False, engine='bdd')
+        adapter.add_tables(acl)
+        adapter.add_rules(acl)
+        with self.assertRaises(UntranslatedSemantics):
+            adapter._translate()
 
 
 class TestHoldsAtClass(unittest.TestCase):

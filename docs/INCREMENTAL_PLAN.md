@@ -468,8 +468,8 @@ TNSM'21 measures only build-from-zero plus one verification.
      campaign overview's appendix. The contention sample takes ad6's second
      sample on wl_stanford instead of wl_up.
 
-- **Open finding (2026-11-27): NDD-APKeep disagrees on wl_stanford's link
-  updates.** The per-update agreement (O3.2), now generated into the
+- **Finding (2026-11-27, RESOLVED by remedy (b), owner): NDD-APKeep
+  disagreed on wl_stanford's link updates.** The per-update agreement (O3.2), now generated into the
   campaign's results (`campaign_results.py` section 5b), finds on the
   calibration's wl_stanford S3: when a zone router's uplink to `bbra_rtr`
   goes down (or up), NDD-APKeep changes 9-10 of that router's checks while
@@ -499,6 +499,16 @@ TNSM'21 measures only build-from-zero plus one verification.
   (`Network.topology`), and `ReachabilityChecker` follows every connected
   port (line 339), so no fork change is needed; (c) keep it, documented as
   a trait with its effect on wl_stanford's S3.
+  **Done (b):** `_out_ports` returns every Forward action's ports;
+  `_egress` turns several into one fan-out port `f<p1>x<p2>...` per device,
+  `_fan_edges` links it to every neighbour of its members before any other
+  edge processing, and the faithful Stanford build takes several sources
+  per out-stage arrival port. First-match tables, the out stage,
+  packet-filter chains, IPv6 FIBs and `acl_out` wiring refuse such a rule.
+  wl_stanford: 75 of 240 from zero unchanged, 88 fan-out ports; S3's first
+  100 updates agree between NetPlumber and NDD-APKeep (and VeriFlow-FR over
+  its first 40). Tests: `test_apkeep_adapter.py` `TestFanOut` (both
+  engines); the integration tier passed. ACCOMMODATIONS.md, APKeep table.
 
 ## 5. What is measured, per update
 
@@ -1229,6 +1239,10 @@ interface, or its address changing; no S4 edit makes one (D11 refused none).
   * The APKeep adapter refuses multi-port rules: FaVe means "to all ports"
     (NetPlumber does that), APKeep would keep only the last. None exist in the
     six workloads counted (`wl_stanford`, `wl_i2`, `wl_berkeley` not counted).
+    **Corrected 2026-11-27:** this refusal was never implemented, and
+    wl_stanford has 552 such rules (several Forward actions each). A
+    forwarding element now fans them out instead; the paths that cannot
+    refuse them (see the finding after D19).
   * **Tables are first-match unless DECLARED LPM** (owner): FaVe's contract,
     held by NetPlumber and VeriFlow-FR, and since 2026-10-09 by the APKeep
     adapter's plain forwarding tables too (`TABLE_SEMANTICS_PLAN.md` §6.3). A
